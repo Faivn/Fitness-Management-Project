@@ -336,7 +336,30 @@ Non-colour variables already in Foundry.pen:
 | `radius` | 8 (`radius-md`) |
 | `text-xs` … `text-4xl` | Keep for Tailwind compatibility. Foundry components use the `type-*` tokens. |
 
-None of these changes have been made in Foundry.pen. They're for the library file once the tokens are approved.
+These mappings were applied to Foundry.pen on 1 Dec 2026.
+
+## 9a. Foundry.pen legacy `f-*` variables
+
+Foundry.pen's Design System page was first built with its own `f-*` variables (copper accent, Inter Tight / Inter). They are kept so existing components keep working, but now hold Iris Forge values (themed on `mode`):
+
+| `f-*` variable | Now equals |
+| --- | --- |
+| `f-ink`, `f-text` | `text-primary` |
+| `f-bg` | `surface-panel` |
+| `f-bg-secondary` | `surface-base` |
+| `f-surface` | `#f6f4f1` light / `#1d1d26` dark |
+| `f-text-secondary`, `f-text-tertiary` | `text-muted` (the old tertiary level failed contrast) |
+| `f-border` | `border-subtle` |
+| `f-border-strong` | `border-default` |
+| `f-accent` | `action-primary-bg` (iris; was copper `#9E4E29`) |
+| `f-accent-soft` | `action-subtle-bg` |
+| `f-success` / `f-warning` / `f-critical` / `f-info` | `*-solid` |
+| `f-success-text` / `f-warning-text` / `f-critical-text` | `*-fg` |
+| `f-font-display` / `f-font-ui` / `f-font-mono` | Instrument Sans / Geist / Geist Mono |
+| `f-radius-md` / `f-radius-lg` | 8 / 12 |
+| `f-text-display` / `f-text-metric` / `f-text-h1` / `f-text-h2` | 36 / 40 / 22 (`heading-2`) / 15 (`title`) |
+
+New work should use the Iris Forge names, not `f-*`. The imported Lunaris kit's `g:` variables are locked; Foundry values reach Lunaris components through instance overrides.
 
 ---
 

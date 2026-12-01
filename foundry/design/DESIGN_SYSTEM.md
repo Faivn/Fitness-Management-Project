@@ -730,7 +730,7 @@ Used by every generated field.
 | File | Purpose |
 | --- | --- |
 | `foundry/design/foundry-design-system.pen` | **Reserved** for the reusable library: variables, foundations and components. It hasn't been created yet: create it from pen.dev (File › New, then save to this path). The pencil tools can't create a file at a chosen path. |
-| `foundry.pen` | Your application design file. **Unchanged**, and currently at `~/Documents/Foundry.pen` (see §13). |
+| `foundry.pen` | Your application design file, at `~/Documents/Foundry.pen` (see §13). Its Design System page was connected to Iris Forge on 1 Dec 2026: all tokens added, its `f-*` variables remapped (DESIGN_TOKENS.md §9a), and components built on the Lunaris kit restyled through instance overrides. Preview dark mode with both theme axes set: `mode: dark` and `g:Mode: Dark`. |
 
 ### 12.2 Variables
 
