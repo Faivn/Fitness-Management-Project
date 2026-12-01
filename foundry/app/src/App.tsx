@@ -1,10 +1,22 @@
-import { ArrowRight, PanelRight } from "lucide-react"
+import { ArrowRight, CircleCheck, MessageSquare, PanelRight } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { useSessionSeed } from "@/components/foundry/avatar"
 import { AgentMessage, Composer, FounderMessage, Thinking } from "@/components/foundry/chat"
 import { DraftBadge, GoalPanel, PlanPanel, UnderstandingPanel } from "@/components/foundry/plan"
 import { QuestionCard } from "@/components/foundry/question-card"
-import { ContextPanel, Sidebar, TopBar } from "@/components/foundry/shell"
+import { ContextPanel, TopBar } from "@/components/foundry/shell"
+import { Rail, Sidebar, type View } from "@/components/foundry/sidebar"
+import { SettingsPanel, TeamPanel, TodayPanel } from "@/components/foundry/workspace-panels"
+import {
+  type DraftPlan,
+  GoalDetailView,
+  GoalsView,
+  PageView,
+  ProjectDetailView,
+  ProjectsView,
+  TaskDetailView,
+  TasksView,
+} from "@/components/foundry/workspace-views"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,18 +24,31 @@ import {
   DEMO_ANSWERS,
   LAUNCH_PROMPT,
   labelFor,
+  PROJECTS as PLAN_PROJECTS,
   QUESTIONS,
   type Stage,
   STAGES,
   SUGGESTED_PROMPTS,
+  TARGET_LABEL,
 } from "@/lib/flow"
+import {
+  type Conversation,
+  type Detail,
+  type Goal,
+  INITIAL_CONVERSATIONS,
+  PLAN_ID,
+  type Section,
+  SECTION_THREADS,
+  USER,
+  YOU,
+} from "@/lib/workspace"
 
 const ORDER = STAGES.map((s) => s.id)
 const stageFromHash = (): Stage => {
   const h = window.location.hash.replace("#/", "") as Stage
   return ORDER.includes(h) ? h : "welcome"
 }
-const answersFor = (stage: Stage): Answers => (stage === "goal" || stage === "plan" ? DEMO_ANSWERS : {})
+const answersFor = (stage: Stage): Answers => (["goal", "plan", "approved"].includes(stage) ? DEMO_ANSWERS : {})
 
 function greeting() {
   const h = new Date().getHours()
@@ -40,6 +65,8 @@ function answersSummary(a: Answers) {
   return parts.length ? `${parts.join(". ")}.` : "I skipped the questions for now."
 }
 
+const titleFrom = (prompt: string) => (/launch/i.test(prompt) ? "Launch plan" : prompt.split(/\s+/).slice(0, 5).join(" ").replace(/[.?!,]$/, ""))
+
 function useMedia(query: string) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches)
   useEffect(() => {
@@ -51,18 +78,29 @@ function useMedia(query: string) {
   return match
 }
 
+const planConversation = (title: string, activity: number): Conversation => ({ id: PLAN_ID, title, pinned: false, activity, chip: "Launch plan · draft", thread: [] })
+
 export default function App() {
   const wide = useMedia("(min-width: 1200px)")
   const roomy = useMedia("(min-width: 1024px)")
-  const [planOpen, setPlanOpen] = useState(false)
-  const [stage, setStage] = useState<Stage>(stageFromHash)
-  const [answers, setAnswers] = useState<Answers>(() => answersFor(stageFromHash()))
+  const tablet = useMedia("(min-width: 768px)")
+
+  const initialStage = stageFromHash()
+  const [view, setView] = useState<View>(initialStage === "welcome" ? { type: "new" } : { type: "chat", id: PLAN_ID })
+  const [detail, setDetail] = useState<Detail>(null)
+  const [conversations, setConversations] = useState<Conversation[]>(() =>
+    initialStage === "welcome" ? INITIAL_CONVERSATIONS : [planConversation("Launch plan", 10), ...INITIAL_CONVERSATIONS],
+  )
+  const [stage, setStage] = useState<Stage>(initialStage)
+  const [answers, setAnswers] = useState<Answers>(() => answersFor(initialStage))
   const [prompt, setPrompt] = useState(LAUNCH_PROMPT)
   const [qIndex, setQIndex] = useState(0)
-  const [input, setInput] = useState("")
   const [thinking, setThinking] = useState(false)
-  const [extra, setExtra] = useState<string[]>([])
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.matchMedia("(min-width: 1200px)").matches)
+  const [input, setInput] = useState("")
+  const [extra, setExtra] = useState<Record<string, string[]>>({})
+  const [navExpanded, setNavExpanded] = useState(true)
+  const [navOverlay, setNavOverlay] = useState(false)
+  const [sideOpen, setSideOpen] = useState(false)
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem("foundry-theme") === "dark"
@@ -82,23 +120,39 @@ export default function App() {
     }
   }, [dark])
 
-  useEffect(() => {
-    const onHash = () => {
-      const s = stageFromHash()
-      setStage(s)
-      setAnswers(answersFor(s))
-      setQIndex(0)
-      setExtra([])
-    }
-    window.addEventListener("hashchange", onHash)
-    return () => window.removeEventListener("hashchange", onHash)
-  }, [])
-
+  const key = view.type === "chat" ? `chat:${view.id}` : view.type === "section" ? `sec:${view.section}` : "new"
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
-  }, [stage, thinking, extra, qIndex])
+  }, [stage, thinking, extra, qIndex, key])
 
-  /** Move forward with a short "thinking" beat, like the agent would. */
+  const topActivity = () => Math.max(0, ...conversations.map((c) => c.activity)) + 1
+  const closeOverlays = () => {
+    setNavOverlay(false)
+    setSideOpen(false)
+  }
+
+  /* ---------- Navigation ---------- */
+
+  const go = (v: View) => {
+    setView(v)
+    setDetail(null)
+    closeOverlays()
+  }
+  const open = (d: Detail) => {
+    if (!d) return setDetail(null)
+    const section: Section = d.kind === "goal" ? "goals" : d.kind === "project" ? "projects" : "tasks"
+    if (view.type !== "section" || view.section !== section) setView({ type: "section", section })
+    setDetail(d)
+  }
+  const pin = (id: string, pinned: boolean) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, pinned } : c)))
+  const rename = (id: string, title: string) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c)))
+  const remove = (id: string) => {
+    setConversations((cs) => cs.filter((c) => c.id !== id))
+    if (view.type === "chat" && view.id === id) go({ type: "new" })
+  }
+
+  /* ---------- Planning flow (lives in the plan conversation) ---------- */
+
   const advance = (next: Stage, nextAnswers?: Answers) => {
     if (nextAnswers) setAnswers(nextAnswers)
     setThinking(true)
@@ -107,7 +161,6 @@ export default function App() {
     window.setTimeout(() => setThinking(false), 900)
   }
 
-  // Understanding hands over to the first question once the agent has replied.
   useEffect(() => {
     if (stage !== "understanding" || thinking) return
     const t = window.setTimeout(() => advance("questions"), 1400)
@@ -118,12 +171,16 @@ export default function App() {
     const text = input.trim()
     if (!text) return
     setInput("")
-    if (stage === "welcome") {
+    if (view.type === "new") {
       setPrompt(text)
+      setQIndex(0)
+      setConversations((cs) => [planConversation(titleFrom(text), topActivity()), ...cs.filter((c) => c.id !== PLAN_ID)])
+      setView({ type: "chat", id: PLAN_ID })
       advance("understanding", {})
-    } else {
-      setExtra((e) => [...e, text])
+      return
     }
+    setExtra((e) => ({ ...e, [key]: [...(e[key] ?? []), text] }))
+    if (view.type === "chat") setConversations((cs) => cs.map((c) => (c.id === view.id ? { ...c, activity: topActivity() } : c)))
   }
 
   const answer = (value: string | undefined, target?: string) => {
@@ -132,203 +189,329 @@ export default function App() {
     if (qIndex < QUESTIONS.length - 1) {
       setAnswers(next)
       setQIndex(qIndex + 1)
-    } else {
-      advance("goal", next)
-    }
+    } else advance("goal", next)
   }
 
   const idx = ORDER.indexOf(stage)
   const last = (s: Stage) => stage === s && thinking
+  const metricLabel = `${answers.target ? `${answers.target} ` : ""}${answers.success ?? "paying customers"}`
+  const planGoal: Goal = {
+    id: "new",
+    title: "Launch publicly with paid plans",
+    outcome: "Move from private beta to a paid public launch.",
+    metric: metricLabel,
+    deadline: `${TARGET_LABEL} · derived from “90 days”`,
+    progress: null,
+    health: "draft",
+    projectIds: PLAN_PROJECTS.map((p) => p.name),
+    owner: YOU,
+  }
+  const draftPlan: DraftPlan | undefined = ["goal", "plan"].includes(stage) ? { goal: planGoal, projects: stage === "plan" ? PLAN_PROJECTS.map((p) => p.name) : [] } : undefined
+  const approvedGoal: Goal | undefined = stage === "approved" ? { ...planGoal, health: "on-track", progress: 0, deadline: TARGET_LABEL } : undefined
 
-  const thread: ReactNode[] = []
-  if (idx >= 1) {
-    thread.push(
-      <FounderMessage key="f1" seed={seed} onReroll={reroll}>
-        {prompt}
-      </FounderMessage>,
-    )
-    thread.push(
-      last("understanding") ? (
-        <Thinking key="t1" label="Reading your request" />
-      ) : (
-        <AgentMessage key="a1">
-          <p>Got it. I've noted what you told me on the right. A few quick questions next, then I'll draft the plan there.</p>
-        </AgentMessage>
-      ),
-    )
-  }
-  if (idx >= 3) {
-    thread.push(
-      <FounderMessage key="f2" seed={seed} onReroll={reroll}>
-        {answersSummary(answers)}
-      </FounderMessage>,
-    )
-    thread.push(
-      last("goal") ? (
-        <Thinking key="t2" label="Drafting the goal" />
-      ) : (
-        <AgentMessage key="a2">
-          <p>I've drafted the goal on the right. One risk: billing is tight for two engineers, so I've flagged it rather than change your goal.</p>
-          {stage === "goal" && (
-            <div className="flex gap-2">
-              <Button onClick={() => advance("plan")}>
-                Draft projects <ArrowRight />
-              </Button>
-              <Button variant="outline" onClick={() => document.getElementById("composer")?.focus()}>
-                Change goal
-              </Button>
-            </div>
-          )}
-        </AgentMessage>
-      ),
-    )
-  }
-  if (idx >= 4) {
-    thread.push(
-      <FounderMessage key="f3" seed={seed} onReroll={reroll}>
-        Looks right. Merge support into launch readiness, then break it into tasks.
-      </FounderMessage>,
-    )
-    thread.push(
-      last("plan") ? (
-        <Thinking key="t3" label="Breaking projects into tasks" />
-      ) : (
-        <AgentMessage key="a3">
-          <p>Plan v1 is on the right: 5 projects, 34 tasks. I haven't assigned anyone or set dates, because I don't know them yet.</p>
-          <Accordion className="rounded-xl border border-line-subtle bg-raised px-4">
-            <AccordionItem value="assumptions">
-              <AccordionTrigger className="text-sm font-normal text-fg hover:no-underline">What I assumed, and the biggest risk</AccordionTrigger>
-              <AccordionContent className="space-y-2 text-[13px] text-fg-secondary">
-                <p>Everyone works full-time on the launch, as you said. Project windows are suggestions inside the 90 days, not due dates.</p>
-                <p>Still open: owners for every task, all due dates, and any fixed dates inside the window.</p>
-                <p className="text-warning">Biggest risk: billing and the sign-up flow both need the two engineers in weeks 1–6.</p>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </AgentMessage>
-      ),
-    )
-  }
-  extra.forEach((t, i) => {
-    thread.push(
-      <FounderMessage key={`x${i}`} seed={seed} onReroll={reroll}>
-        {t}
-      </FounderMessage>,
-    )
-    thread.push(
+  const followUps = (k: string) =>
+    (extra[k] ?? []).flatMap((t, i) => [
+      <FounderMessage key={`x${i}`}>{t}</FounderMessage>,
       <AgentMessage key={`xa${i}`}>
-        <p className="text-fg-secondary">Noted. Editing the plan from chat arrives in the next prototype.</p>
+        <p className="text-fg-secondary">Noted. Acting on chat requests arrives in the next prototype.</p>
       </AgentMessage>,
-    )
-  })
+    ])
 
-  const panelMode = roomy ? {} : { overlay: true, onClose: () => setPlanOpen(false) }
-  const chip = stage === "goal" || stage === "plan" ? "Launch plan · draft" : "Workspace · empty"
-
-  const panel =
-    stage === "understanding" || stage === "questions" ? (
-      <ContextPanel title="Launch plan" badge={<DraftBadge />} {...panelMode}>
-        <UnderstandingPanel answers={answers} />
-      </ContextPanel>
-    ) : stage === "goal" && !thinking ? (
-      <ContextPanel title="Launch plan" badge={<DraftBadge />} width={480} {...panelMode}>
-        <GoalPanel answers={answers} />
-      </ContextPanel>
-    ) : stage === "plan" && !thinking ? (
-      <ContextPanel
-        title="Launch plan"
-        badge={<DraftBadge />}
-        meta={<span className="font-mono text-xs text-fg-muted">v1</span>}
-        width={480}
-        {...panelMode}
-        footer={
-          <div className="flex items-center gap-2 border-t border-line-subtle px-6 py-3">
-            <p className="flex-1 text-xs text-fg-muted">Nothing is saved until you approve.</p>
-            <Button variant="ghost" onClick={() => (window.location.hash = "#/goal")}>
-              Discard
+  function planThread(): ReactNode[] {
+    const t: ReactNode[] = []
+    if (idx >= 1)
+      t.push(
+        <FounderMessage key="f1">{prompt}</FounderMessage>,
+        last("understanding") ? (
+          <Thinking key="t1" label="Reading your request" />
+        ) : (
+          <AgentMessage key="a1">
+            <p>Got it. I've noted what you told me on the right. A few quick questions next, then I'll draft the plan there.</p>
+          </AgentMessage>
+        ),
+      )
+    if (idx >= 3)
+      t.push(
+        <FounderMessage key="f2">{answersSummary(answers)}</FounderMessage>,
+        last("goal") ? (
+          <Thinking key="t2" label="Drafting the goal" />
+        ) : (
+          <AgentMessage key="a2">
+            <p>I've drafted the goal on the right. One risk: billing is tight for two engineers, so I've flagged it rather than change your goal.</p>
+            {stage === "goal" && (
+              <div className="flex gap-2">
+                <Button onClick={() => advance("plan")}>
+                  Draft projects <ArrowRight />
+                </Button>
+                <Button variant="outline" onClick={() => document.getElementById("composer")?.focus()}>
+                  Change goal
+                </Button>
+              </div>
+            )}
+          </AgentMessage>
+        ),
+      )
+    if (idx >= 4)
+      t.push(
+        <FounderMessage key="f3">Looks right. Merge support into launch readiness, then break it into tasks.</FounderMessage>,
+        last("plan") ? (
+          <Thinking key="t3" label="Breaking projects into tasks" />
+        ) : (
+          <AgentMessage key="a3">
+            <p>
+              <strong className="font-semibold">Plan v1 is on the right:</strong> 5 projects, 34 tasks. I haven't assigned anyone or set dates, because I don't know them yet.
+            </p>
+            <Accordion className="rounded-xl border border-line-subtle bg-raised px-4">
+              <AccordionItem value="assumptions">
+                <AccordionTrigger className="text-sm font-normal text-fg hover:no-underline">What I assumed, and the biggest risk</AccordionTrigger>
+                <AccordionContent className="space-y-2 text-[13px] text-fg-secondary">
+                  <ul className="list-disc space-y-1 pl-4">
+                    <li>Everyone works full-time on the launch, as you said.</li>
+                    <li>Project windows are suggestions inside the 90 days, not due dates.</li>
+                    <li>Still open: owners for every task, all due dates, and any fixed dates.</li>
+                  </ul>
+                  <p className="text-warning">Biggest risk: billing and sign-up both need the two engineers in weeks 1–6.</p>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </AgentMessage>
+        ),
+      )
+    if (idx >= 5)
+      t.push(
+        last("approved") ? (
+          <Thinking key="t4" label="Saving to your workspace" />
+        ) : (
+          <AgentMessage key="a4">
+            <div className="space-y-1.5 rounded-xl border border-line-subtle bg-raised p-4">
+              <p className="flex items-center gap-2 font-medium">
+                <CircleCheck className="size-4 text-success-solid" aria-hidden /> Saved to your workspace
+              </p>
+              <p className="text-sm text-fg-secondary">1 goal, 5 projects and 34 tasks. Nobody was assigned or notified.</p>
+              <p className="text-sm text-fg-muted">Still open: owners and due dates for all 34 tasks.</p>
+            </div>
+            <Button variant="outline" onClick={() => go({ type: "section", section: "goals" })}>
+              View in Goals
             </Button>
-            <Button title="The approval summary is the next screen to build">Approve plan</Button>
-          </div>
-        }
-      >
-        <PlanPanel answers={answers} />
-      </ContextPanel>
-    ) : stage === "goal" || stage === "plan" ? (
-      <ContextPanel title="Launch plan" badge={<DraftBadge />} width={480} {...panelMode}>
-        <div className="space-y-3" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-draft" />
-          ))}
+          </AgentMessage>
+        ),
+      )
+    return t
+  }
+
+  /* ---------- What the current view shows ---------- */
+
+  const conv = view.type === "chat" ? conversations.find((c) => c.id === view.id) : undefined
+  let title = ""
+  let chip = "Workspace"
+  let thread: ReactNode[] = []
+
+  if (view.type === "chat" && conv) {
+    title = conv.title
+    if (conv.id === PLAN_ID) {
+      thread = planThread()
+      chip = stage === "approved" ? `Goal · ${metricLabel}` : stage === "goal" || stage === "plan" ? "Launch plan · draft" : "Workspace"
+    } else {
+      thread = conv.thread.map((m, i) => (m.from === "you" ? <FounderMessage key={i}>{m.text}</FounderMessage> : <AgentMessage key={i}><p>{m.text}</p></AgentMessage>))
+      chip = conv.chip
+    }
+    thread.push(...followUps(key))
+  } else if (view.type === "section") {
+    const s = SECTION_THREADS[view.section]
+    title = s.title
+    chip = s.chip
+    if (s.you) thread.push(<FounderMessage key="sy">{s.you}</FounderMessage>)
+    thread.push(
+      <AgentMessage key="sf">
+        <p>{s.foundry}</p>
+      </AgentMessage>,
+      ...followUps(key),
+    )
+  }
+
+  const conversationColumn = (narrow?: boolean) => (
+    <>
+      <div className={narrow ? "flex-1 overflow-y-auto px-6 py-4" : "flex-1 overflow-y-auto px-12 py-4"}>
+        <div key={key} className={narrow ? "flex flex-col gap-6" : "mx-auto flex max-w-[720px] flex-col gap-7"}>
+          {thread}
+          <div ref={endRef} />
         </div>
+      </div>
+      <div className={narrow ? "flex flex-col gap-2 px-4 pb-4" : "mx-auto flex w-full max-w-[816px] flex-col gap-2 px-12 pb-6"}>
+        {view.type === "chat" && view.id === PLAN_ID && stage === "questions" && !thinking && (
+          <QuestionCard key={qIndex} question={QUESTIONS[qIndex]} step={qIndex + 1} total={QUESTIONS.length} onAnswer={answer} />
+        )}
+        <Composer value={input} onChange={setInput} onSend={send} placeholder={narrow ? "Ask about this…" : "Reply to Foundry…"} chip={chip} />
+      </div>
+    </>
+  )
+
+  const overlay = roomy ? {} : { overlay: true, onClose: () => setSideOpen(false) }
+  const workspaceView = view.type === "section"
+
+  let main: ReactNode
+  let side: ReactNode = null
+  let sideLabel = ""
+
+  if (view.type === "new") {
+    main = (
+      <div className="foundry-pixels flex flex-1 items-center justify-center px-8 pb-16">
+        <div className="flex w-full max-w-[660px] flex-col items-center">
+          <h1 className="font-heading text-[28px] font-medium tracking-[-0.02em] text-fg">
+            {greeting()}, {USER.first}
+          </h1>
+          <Composer className="mt-6 w-full" value={input} onChange={setInput} onSend={send} placeholder="What are you working towards?" chip="Workspace" autoFocus />
+          <div className="mt-4.5 flex flex-wrap justify-center gap-2">
+            {SUGGESTED_PROMPTS.map((p) => (
+              <Button key={p.label} variant="outline" className="h-9 px-4.5 text-[13px] font-normal" onClick={() => setInput(p.text)}>
+                {p.label}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-5.5 text-[11px] text-fg-muted">Nothing enters your workspace until you approve it.</p>
+        </div>
+      </div>
+    )
+  } else if (workspaceView && view.type === "section") {
+    const back = () => setDetail(null)
+    main = (
+      <div className="flex min-h-0 flex-1 flex-col">
+        {detail?.kind === "goal" ? (
+          <GoalDetailView id={detail.id} onOpen={open} onBack={back} />
+        ) : detail?.kind === "project" ? (
+          <ProjectDetailView id={detail.id} onOpen={open} onBack={back} />
+        ) : detail?.kind === "task" ? (
+          <TaskDetailView id={detail.id} onOpen={open} onBack={back} />
+        ) : view.section === "goals" ? (
+          <GoalsView draft={draftPlan} approved={approvedGoal} onOpen={open} onNew={() => go({ type: "new" })} />
+        ) : view.section === "projects" ? (
+          <ProjectsView draft={stage === "plan" ? draftPlan : undefined} onOpen={open} />
+        ) : view.section === "tasks" ? (
+          <TasksView onOpen={open} />
+        ) : view.section === "team" ? (
+          <PageView title="Team" count={4}>
+            <TeamPanel seed={seed} />
+          </PageView>
+        ) : (
+          <PageView title="Settings">
+            <SettingsPanel dark={dark} onToggleTheme={() => setDark((d) => !d)} />
+          </PageView>
+        )}
+      </div>
+    )
+    sideLabel = "Chat"
+    side = (
+      <ContextPanel title={title} width={400} bare {...overlay}>
+        {conversationColumn(true)}
       </ContextPanel>
-    ) : null
+    )
+  } else {
+    main = (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <TopBar showMenu={!tablet} onOpenNav={() => setNavOverlay(true)}>
+          <h1 className="truncate text-sm font-medium text-fg">{title}</h1>
+        </TopBar>
+        {conversationColumn()}
+      </div>
+    )
+    if (view.type === "chat" && conv?.id === PLAN_ID && ["understanding", "questions", "goal", "plan"].includes(stage)) {
+      sideLabel = "Plan"
+      if (stage === "understanding" || stage === "questions")
+        side = (
+          <ContextPanel title="Launch plan" badge={<DraftBadge />} {...overlay}>
+            <UnderstandingPanel answers={answers} />
+          </ContextPanel>
+        )
+      else if (thinking)
+        side = (
+          <ContextPanel title="Launch plan" badge={<DraftBadge />} width={480} {...overlay}>
+            <div className="space-y-3" aria-hidden>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-16 animate-pulse rounded-xl bg-draft" />
+              ))}
+            </div>
+          </ContextPanel>
+        )
+      else if (stage === "goal")
+        side = (
+          <ContextPanel title="Launch plan" badge={<DraftBadge />} width={480} {...overlay}>
+            <GoalPanel answers={answers} />
+          </ContextPanel>
+        )
+      else
+        side = (
+          <ContextPanel
+            title="Launch plan"
+            badge={<DraftBadge />}
+            meta={<span className="font-mono text-xs text-fg-muted">v1</span>}
+            width={480}
+            {...overlay}
+            footer={
+              <div className="flex items-center gap-2 border-t border-line-subtle px-6 py-3">
+                <p className="flex-1 text-xs text-fg-muted">Nothing is saved until you approve.</p>
+                <Button variant="ghost" onClick={() => advance("goal")}>
+                  Discard
+                </Button>
+                <Button onClick={() => advance("approved")}>Approve plan</Button>
+              </div>
+            }
+          >
+            <PlanPanel answers={answers} />
+          </ContextPanel>
+        )
+    } else if (view.type === "chat" && conv?.today) {
+      sideLabel = "Today"
+      side = (
+        <ContextPanel title="Today" meta={<span className="text-xs text-fg-muted">{new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span>} {...overlay}>
+          <TodayPanel onOpenGoal={() => open({ kind: "goal", id: "beta" })} />
+        </ContextPanel>
+      )
+    }
+  }
+
+  const sidebarProps = {
+    view,
+    conversations,
+    onNewChat: () => go({ type: "new" }),
+    onOpenChat: (id: string) => go({ type: "chat", id }),
+    onNavigate: (s: Section) => go({ type: "section", section: s }),
+    onPin: pin,
+    onRename: rename,
+    onDelete: remove,
+    seed,
+    onReroll: reroll,
+  }
 
   return (
     <div className="flex h-dvh overflow-hidden bg-base">
-      {sidebarOpen && stage !== "welcome" && (
+      {tablet && (wide && navExpanded ? <Sidebar {...sidebarProps} onCollapse={() => setNavExpanded(false)} /> : <Rail view={view} seed={seed} onExpand={() => (wide ? setNavExpanded(true) : setNavOverlay(true))} onNewChat={sidebarProps.onNewChat} onNavigate={sidebarProps.onNavigate} />)}
+      {navOverlay && (
         <>
-          {!wide && <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setSidebarOpen(false)} aria-hidden />}
-          <Sidebar overlay={!wide} onCollapse={() => setSidebarOpen(false)} dark={dark} onToggleTheme={() => setDark((d) => !d)} />
+          <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setNavOverlay(false)} aria-hidden />
+          <Sidebar {...sidebarProps} overlay onCollapse={() => setNavOverlay(false)} />
         </>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <TopBar sidebarOpen={sidebarOpen && wide && stage !== "welcome"} onOpenSidebar={() => setSidebarOpen(true)}>
-          {stage !== "welcome" && <h1 className="text-sm font-medium text-fg">Launch plan</h1>}
-          {!roomy && panel && (
-            <Button variant="outline" size="sm" className="ml-auto" onClick={() => setPlanOpen(true)}>
-              <PanelRight /> Plan
-            </Button>
-          )}
-        </TopBar>
-
-        {stage === "welcome" ? (
-          <div className="flex flex-1 items-center justify-center px-16 pb-16">
-            <div className="flex w-full max-w-[660px] flex-col items-center">
-              <h1 className="font-heading text-[28px] font-medium tracking-[-0.02em] text-fg">{greeting()}, Alex</h1>
-              <Composer
-                className="mt-6 w-full"
-                value={input}
-                onChange={setInput}
-                onSend={send}
-                placeholder="What are you working towards?"
-                chip={chip}
-                autoFocus
-              />
-              <div className="mt-4.5 flex flex-wrap justify-center gap-2">
-                {SUGGESTED_PROMPTS.map((p) => (
-                  <Button key={p.label} variant="outline" className="h-9 px-4.5 text-[13px] font-normal" onClick={() => setInput(p.text)}>
-                    {p.label}
-                  </Button>
-                ))}
-              </div>
-              <p className="mt-5.5 text-[11px] text-fg-muted">Nothing enters your workspace until you approve it.</p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="flex-1 overflow-y-auto px-12 py-4">
-              <div className="mx-auto flex max-w-[720px] flex-col gap-7">
-                {thread}
-                <div ref={endRef} />
-              </div>
-            </div>
-            <div className="mx-auto flex w-full max-w-[816px] flex-col gap-2 px-12 pb-6">
-              {stage === "questions" && !thinking && (
-                <QuestionCard key={qIndex} question={QUESTIONS[qIndex]} step={qIndex + 1} total={QUESTIONS.length} onAnswer={answer} />
-              )}
-              <Composer value={input} onChange={setInput} onSend={send} placeholder="Reply to Foundry…" chip={chip} />
-            </div>
-          </>
+      <main className="relative flex min-w-0 flex-1 flex-col">
+        {view.type === "new" && !tablet && <TopBar showMenu onOpenNav={() => setNavOverlay(true)} />}
+        {workspaceView && !tablet && <TopBar showMenu onOpenNav={() => setNavOverlay(true)} />}
+        {main}
+        {!roomy && side && (
+          <Button variant="outline" size="sm" className="absolute top-3.5 right-4 z-10" onClick={() => setSideOpen(true)}>
+            {sideLabel === "Chat" ? <MessageSquare /> : <PanelRight />} {sideLabel}
+          </Button>
         )}
       </main>
 
-      {roomy ? panel : planOpen && panel && (
-        <>
-          <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setPlanOpen(false)} aria-hidden />
-          {panel}
-        </>
-      )}
+      {roomy
+        ? side
+        : sideOpen &&
+          side && (
+            <>
+              <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setSideOpen(false)} aria-hidden />
+              {side}
+            </>
+          )}
     </div>
   )
 }

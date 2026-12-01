@@ -2,42 +2,24 @@ import { ArrowUp, Layers, Paperclip } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { GenerativeAvatar } from "./avatar"
-
-export function AgentMark({ size = 24 }: { size?: number }) {
+/** The founder's message: a violet bubble, no avatar. */
+export function FounderMessage({ children }: { children: ReactNode }) {
   return (
-    <span
-      aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-linear-to-br from-agent-from to-agent-to font-heading text-[11px] font-semibold text-action-fg"
-      style={{ width: size, height: size }}
-    >
-      F
-    </span>
-  )
-}
-
-export function FounderMessage({ children, seed, onReroll }: { children: ReactNode; seed: string; onReroll?: () => void }) {
-  return (
-    <div className="flex items-end justify-end gap-2.5">
-      <div className="max-w-[420px] rounded-xl bg-sunken px-3.5 py-2.5 text-sm leading-relaxed text-fg">{children}</div>
-      <GenerativeAvatar seed={seed} size={24} onClick={onReroll} />
+    <div className="flex justify-end">
+      <div className="max-w-[min(80%,480px)] rounded-[18px] rounded-br-md bg-action px-3.5 py-2.5 text-sm leading-relaxed text-action-fg">{children}</div>
     </div>
   )
 }
 
+/** The agent's reply: plain editorial text, no avatar or label. */
 export function AgentMessage({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex gap-3">
-      <AgentMark />
-      <div className="min-w-0 flex-1 space-y-3 pt-0.5 text-[15px] leading-relaxed text-fg">{children}</div>
-    </div>
-  )
+  return <div className="min-w-0 space-y-3 text-[15px] leading-[1.65] text-fg">{children}</div>
 }
 
 export function Thinking({ label = "Thinking" }: { label?: string }) {
   return (
-    <div className="flex items-center gap-3" role="status" aria-live="polite">
-      <AgentMark />
+    <div className="flex items-center gap-2.5" role="status" aria-live="polite">
+      <span className="size-2 animate-pulse rounded-full bg-linear-to-br from-agent-from to-agent-to" aria-hidden />
       <span className="animate-pulse bg-linear-to-r from-agent-from to-agent-to bg-clip-text text-sm font-medium text-transparent">
         {label}…
       </span>

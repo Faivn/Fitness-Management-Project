@@ -1,4 +1,4 @@
-export type Stage = "welcome" | "understanding" | "questions" | "goal" | "plan"
+export type Stage = "welcome" | "understanding" | "questions" | "goal" | "plan" | "approved"
 
 export const STAGES: { id: Stage; label: string }[] = [
   { id: "welcome", label: "Welcome" },
@@ -6,6 +6,7 @@ export const STAGES: { id: Stage; label: string }[] = [
   { id: "questions", label: "Questions" },
   { id: "goal", label: "Goal" },
   { id: "plan", label: "Plan v1" },
+  { id: "approved", label: "Approved" },
 ]
 
 export const LAUNCH_PROMPT =
@@ -13,8 +14,8 @@ export const LAUNCH_PROMPT =
 
 export const SUGGESTED_PROMPTS = [
   { label: "Plan a product launch", text: LAUNCH_PROMPT },
-  { label: "Grow my business", text: "Help me grow revenue this quarter." },
-  { label: "Organise my team's priorities", text: "Help me organise my team's priorities for the next month." },
+  { label: "Set a goal for this quarter", text: "Help me set one clear goal for this quarter." },
+  { label: "Review what's overdue", text: "What's overdue across my projects, and what should I do about it?" },
 ]
 
 export type QuestionId = "launch" | "state" | "success" | "start"

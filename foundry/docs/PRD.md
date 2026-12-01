@@ -173,14 +173,18 @@ Foundry uses a three-panel desktop interface.
 
 A collapsible navigation panel containing:
 
-- Home
-- Goals
-- Projects
-- My Tasks
-- Team
-- Settings
+- **New chat** (primary action; replaces Home)
+- **Pinned** conversations (shown only when the user has pinned one)
+- **Workspace:** Goals → Projects → Tasks, grouped to show that goals contain projects and projects contain tasks
+- **Recent** conversations, most recent first, each with Pin to sidebar, Rename and Delete
+- **Team** and **Settings**
+- The account owner's profile at the bottom
+
+There is no Home or Dashboard destination. Goals, Projects and Tasks open structured workspace views, with the conversation docked beside them so it stays available.
 
 The navigation panel should remain consistent as users move between workspace sections.
+
+> *Revised 1 Dec 2026 at the founder's request (navigation and workspace hierarchy refinement).*
 
 ### B. Central AI Conversation
 

@@ -49,6 +49,11 @@
   --warning-bg: #fff9eb;
   --warning-border: #ffe399;
   --critical-solid: #cd1819;
+  --critical-fg: #a90007;
+  --critical-bg: #fff7f6;
+  --success-fg: #006e31;
+  --success-bg: #f6fcf7;
+  --success-solid: #008843;
 
   --chart-1: #8e77ff;
   --chart-2: #f66eb0;
@@ -116,6 +121,11 @@
   --warning-bg: #322405;
   --warning-border: #715200;
   --critical-solid: #e95145;
+  --critical-fg: #ffb8ac;
+  --critical-bg: #3c1713;
+  --success-fg: #aae0bc;
+  --success-bg: #0d2818;
+  --success-solid: #2ca564;
 
   --chart-1: #ab9fff;
   --chart-2: #ff90c5;
@@ -146,6 +156,7 @@
   --color-line-subtle: var(--border-subtle);
   --color-line: var(--border-default);
   --color-line-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
 
   --color-action: var(--action-primary-bg);
   --color-action-hover: var(--action-primary-hover);
@@ -166,6 +177,12 @@
   --color-warning: var(--warning-fg);
   --color-warning-bg: var(--warning-bg);
   --color-warning-border: var(--warning-border);
+
+  --color-success: var(--success-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-solid: var(--success-solid);
+  --color-critical: var(--critical-fg);
+  --color-critical-bg: var(--critical-bg);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -215,6 +232,17 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* New chat background: pixel ombré rising from the bottom edge. */
+.foundry-pixels {
+  background-image: url(/brand/pixel-ombre.png), linear-gradient(to top, rgb(200 195 255 / 0.2), rgb(200 195 255 / 0.08) 25%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: bottom center, 0 0;
+  background-size: 100% 360px, 100% 100%;
+}
+.dark .foundry-pixels {
+  background-image: url(/brand/pixel-ombre.png), linear-gradient(to top, rgb(124 109 217 / 0.18), transparent 50%);
 }
 
 @keyframes foundry-drift {

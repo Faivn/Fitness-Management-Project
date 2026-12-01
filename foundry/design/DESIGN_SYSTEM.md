@@ -158,11 +158,21 @@ The violet-to-bloom gradient (ClickUp's signature) is kept to the agent only. Th
 **Agent gradient.** Violet to bloom, at 135° (ClickUp's signature move, kept to two colours). Only used for:
 - the thinking or working indicator
 - the composer's edge while the agent is responding
-- the brand mark
 
 It never fills content areas or buttons.
 
-**Brand mark.** **[Open]** No logo has been discussed. The direction suggests a mark built from a simple geometric shape with the agent gradient, but it hasn't been designed.
+**New chat background.** A restrained pixel texture (`foundry/app/public/brand/pixel-ombre.png`, 8 px cells) in violet, lavender and blue rises from the bottom edge and dissolves upwards, over a faint lavender wash. No large gradient blobs.
+
+**Logo.** **[Approved]** Supplied by the founder on 1 Dec 2026: a rounded, folded "F" mark and a geometric "Foundry" wordmark. In the product both are shown **plain black (light theme) or white (dark theme)**, never in colour, so the brand stays quiet and violet keeps its job as the decision colour. The original gradient artwork is kept as a source file only.
+
+| Asset | File | Use |
+| --- | --- | --- |
+| Mark (mask) | `foundry/app/public/brand/foundry-mark-mask.png` | Solid F with the thin fold arc, per the founder's black and white references. App header, agent mark, favicon. Painted with `text-primary`. |
+| Wordmark (mask) | `foundry/app/public/brand/foundry-wordmark.png` | Beside the mark in headers. Painted with `text-primary`. |
+| Mark (gradient source) | `foundry/app/public/brand/foundry-mark.png` | Not used in the interface. |
+| Favicon / touch icon | `favicon-64.png`, `apple-touch-icon.png` | Black mark on a white rounded tile. |
+
+Sizing: mark 24 px high in headers with an 8 px gap to a 16 px-high wordmark; mark alone at 20 px for the agent. Keep clear space of at least half the mark's height around the logo.
 
 ---
 
@@ -480,6 +490,22 @@ Behaviour is **[Agreed]** (CORE_USER_FLOW conventions and accepted decision 10).
 
 ---
 
+### 9.5 Navigation and layout revision (1 Dec 2026)
+
+**[Approved]** by the founder's refinement brief.
+
+- **Sidebar order:** New chat (primary), Pinned (hidden when empty), Workspace (Goals, Projects indented once, Tasks indented twice, joined by a thin elbow guide), Recent, then Team and Settings, then the account owner.
+- **Pinning:** from a Recent conversation's three-dot menu (Pin to sidebar · Rename · Delete). A pinned conversation leaves Recent; Unpin returns it with its history. No pin-management page.
+- **Two layouts:**
+  - *Conversation views* (New chat, any pinned or recent chat): conversation in the centre, context panel on the right.
+  - *Workspace views* (Goals, Projects, Tasks and their detail pages): a structured view in the main area, the conversation docked on the right at 400 px.
+- **Rail:** 64 px, icons only, with New chat, Pinned, Goals, Projects, Tasks, Recent, Team, Settings and the owner's avatar.
+- **Mobile:** the full sidebar opens as a 300 px drawer over a scrim.
+- **Ownership:** the account owner keeps their profile avatar, in the account area only. Owners and assignees on projects and tasks use the `Assignee` chip: a plain person icon and a name, "You" for the owner, and a dashed "Unassigned" when nobody has it. There are no avatars in task lists.
+- **Pencil components:** `Sidebar`, `Sidebar Rail`, `Nav/Item`, `Nav/New Chat`, `Nav/Conversation`, `Nav/Conversation Menu`, `Nav/Rail Item` and `Assignee`.
+
+---
+
 ## 10. Component inventory and specifications
 
 Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variants and tokens are **[Approved]**. Sizes are in px.
@@ -555,8 +581,8 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 #### Conversation message
 - **Purpose:** one turn in the conversation.
 - **Structure:**
-  - Founder: their text in a `surface-sunken` bubble (`radius-xl`), right-aligned up to 80% width, with their generative avatar beside it.
-  - Agent: no name or timestamp label. A 24 px circular mark with the agent gradient replaces the eyebrow.
+  - Founder: a violet bubble (`action-primary-bg`, white text, 5.1:1), right-aligned up to 80% width, with corners 18/18/6/18. No avatar.
+  - Agent: plain editorial text at 15 px with 1.65 line height. No avatar, mark, name or timestamp. Longer replies use headings, lists and emphasis, and a subtle surface only for structured blocks.
   - Agent: left-aligned at full width, no bubble, with the agent spark in the gutter.
 - **Variants:** founder · agent · system note (e.g. "Draft kept").
 - **States:** sending · sent · failed (retry) · streaming · stopped ("Stopped" label) · error.
@@ -812,7 +838,7 @@ Used by every generated field.
 
 | # | Question | Section |
 | --- | --- | --- |
-| O1 | Logo and brand mark | §3 |
+| ~~O1~~ | ~~Logo and brand mark~~ — resolved 1 Dec 2026: founder's logo, shown plain black/white (§3) | §3 |
 | O2 | Keep Geist, or use Plus Jakarta Sans for the interface to avoid the Vercel association? | §5.2 |
 | O3 | Commission custom glyphs (agent spark, draft, lineage, receipt), or draw them in Pencil? | §6.6 |
 | O4 | Default task row density: 36 px or 44 px | §10.3 |
