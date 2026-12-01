@@ -1,6 +1,6 @@
 # Foundry Design Tokens
 
-> **Status: approved 1 Dec 2026.** These are the token values for Direction B, "Iris Forge", from [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (decisions P1–P12 in §13). Anything tied to an open decision (O1–O8) is marked where it appears. If a value changes, update both files together.
+> **Status: approved 1 Dec 2026; revision 2 (same day) applies the personalised ClickUp palette, "Violet & Bloom", and the pill/16 px corner rule.** These are the token values for Direction B, "Violet & Bloom", from [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) (decisions P1–P12 in §13). Anything tied to an open decision (O1–O8) is marked where it appears. If a value changes, update both files together.
 
 **Naming.** Pencil variable names match the CSS custom properties without the `--` prefix. For example, `surface-base` in Pencil is `--surface-base` in CSS.
 
@@ -16,13 +16,13 @@ All values are hex, generated in OKLCH.
 
 | Token | 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `neutral-*` | `#fcfbf8` | `#f6f4f1` | `#eae7e3` | `#dcd9d4` | `#a8a49f` | `#6f6f76` | `#54545c` | `#3f3f47` | `#25252e` | `#16161e` | `#0d0e14` |
-| `iris-*` | `#f9f9ff` | `#f0f0ff` | `#e2e0ff` | `#ccc7ff` | `#aca1ff` | `#8873f7` | `#6d4edf` | `#5739ba` | `#422991` | `#2b1a62` | `#1a0f41` |
-| `ember-*` | `#fff5f1` | `#ffe9df` | `#ffd2bf` | `#ffb597` | `#ff9067` | `#f46c38` | `#df500c` | `#b83c00` | `#8e2d00` | `#671f00` | `#451402` |
+| `neutral-*` | `#fafbfd` | `#f3f4f7` | `#e6e8ec` | `#d6d9de` | `#a1a5ab` | `#6c7077` | `#51555d` | `#3b4048` | `#22272f` | `#13171f` | `#0b0e14` |
+| `violet-*` | `#f7f7ff` | `#eeedff` | `#dddbff` | `#c8c3ff` | `#ab9fff` | `#8e77ff` | `#7353e9` | `#5c40c0` | `#473097` | `#2d1d65` | `#1a0f41` |
+| `bloom-*` | `#fff5f9` | `#ffe7f3` | `#ffcfe6` | `#ffb3d9` | `#ff90c5` | `#f66eb0` | `#d64992` | `#b03576` | `#88285a` | `#621b40` | `#42122a` |
 | `success-*` | `#f6fcf7` | `#e7f7ec` | `#cfefd8` | `#aae0bc` | `#73c692` | `#2ca564` | `#008843` | `#006e31` | `#005423` | `#003715` | `#00230b` |
-| `warning-*` | `#fff9ec` | `#ffefcf` | `#ffe0a4` | `#ffcb6f` | `#fcb442` | `#e89d00` | `#bd7d00` | `#976200` | `#754b00` | `#553600` | `#3a2400` |
-| `critical-*` | `#fff7f6` | `#ffebe8` | `#ffd7d1` | `#ffb8b0` | `#ff8880` | `#e9504d` | `#cd1526` | `#a90017` | `#83000d` | `#590007` | `#3a0003` |
-| `info-*` | `#f5fbff` | `#e6f5ff` | `#cbeafe` | `#a4d9f9` | `#69bcea` | `#0f97d1` | `#0079b7` | `#006097` | `#004974` | `#00304e` | `#001e33` |
+| `warning-*` | `#fff9eb` | `#fff2ce` | `#ffe399` | `#ffd363` | `#fbc024` | `#ecb000` | `#be8c00` | `#946d00` | `#715200` | `#533b00` | `#392800` |
+| `critical-*` | `#fff7f6` | `#ffebe7` | `#ffd7cf` | `#ffb8ac` | `#ff887a` | `#e95145` | `#cd1819` | `#a90007` | `#830001` | `#590002` | `#3a0001` |
+| `info-*` | `#f1faff` | `#def6ff` | `#bcedff` | `#93e0ff` | `#59c9f7` | `#11a7d7` | `#0084b3` | `#00688e` | `#00506d` | `#003449` | `#001f2d` |
 
 `white` = `#ffffff`.
 
@@ -30,12 +30,12 @@ Additional dark-theme values (not on a ramp):
 
 | Token | Value |
 | --- | --- |
-| `ink-surface-1` | `#121219` |
-| `ink-surface-2` | `#1d1d26` |
-| `ink-surface-3` | `#23232d` |
-| `ink-border` | `#2d2d36` |
-| `ink-border-strong` | `#686871` |
-| `paper-border-strong` | `#95928d` |
+| `ink-surface-1` | `#0f1319` |
+| `ink-surface-2` | `#1a1e26` |
+| `ink-surface-3` | `#20242c` |
+| `ink-border` | `#292e36` |
+| `ink-border-strong` | `#656971` |
+| `neutral-border-strong` | `#8f9298` |
 
 ---
 
@@ -45,69 +45,69 @@ Additional dark-theme values (not on a ramp):
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `surface-canvas` | `#f6f4f1` | `#0d0e14` |
-| `surface-base` | `#fcfbf8` | `#121219` |
-| `surface-panel` | `#ffffff` | `#16161e` |
-| `surface-raised` | `#ffffff` | `#1d1d26` |
-| `surface-sunken` | `#f6f4f1` | `#0d0e14` |
-| `surface-overlay` | `#ffffff` | `#23232d` |
-| `surface-inverse` | `#0d0e14` | `#fcfbf8` |
-| `scrim` | `rgba(13,14,20,0.32)` | `rgba(0,0,0,0.60)` |
+| `surface-canvas` | `#f3f4f7` | `#0b0e14` |
+| `surface-base` | `#fafbfd` | `#0f1319` |
+| `surface-panel` | `#ffffff` | `#13171f` |
+| `surface-raised` | `#ffffff` | `#1a1e26` |
+| `surface-sunken` | `#f3f4f7` | `#0b0e14` |
+| `surface-overlay` | `#ffffff` | `#20242c` |
+| `surface-inverse` | `#0b0e14` | `#fafbfd` |
+| `scrim` | `rgba(11,14,20,0.32)` | `rgba(0,0,0,0.60)` |
 
 ### 2.2 Text
 
 | Token | Light | Dark | Contrast on `surface-base` |
 | --- | --- | --- | --- |
-| `text-primary` | `#0d0e14` | `#fcfbf8` | 18.6 / 18.6 |
-| `text-secondary` | `#3f3f47` | `#dcd9d4` | — |
-| `text-muted` | `#6f6f76` | `#a8a49f` | 4.8 / 7.8 |
-| `text-disabled` | `#a8a49f` | `#54545c` | (not required) |
-| `text-inverse` | `#fcfbf8` | `#0d0e14` | — |
-| `text-link` | `#5739ba` | `#ccc7ff` | — |
+| `text-primary` | `#0b0e14` | `#fafbfd` | 18.6 / 18.6 |
+| `text-secondary` | `#3b4048` | `#d6d9de` | — |
+| `text-muted` | `#6c7077` | `#a1a5ab` | 4.8 / 7.8 |
+| `text-disabled` | `#a1a5ab` | `#51555d` | (not required) |
+| `text-inverse` | `#fafbfd` | `#0b0e14` | — |
+| `text-link` | `#5c40c0` | `#c8c3ff` | — |
 
 ### 2.3 Borders
 
 | Token | Light | Dark | Note |
 | --- | --- | --- | --- |
-| `border-subtle` | `#eae7e3` | `#23232d` | Decorative dividers only |
-| `border-default` | `#dcd9d4` | `#2d2d36` | Cards, rows, menus |
-| `border-strong` | `#95928d` | `#686871` | Input edges. 3.0:1 (light) and 3.3:1 (dark). |
-| `border-focus` | `#8873f7` | `#aca1ff` | Focus ring |
+| `border-subtle` | `#e6e8ec` | `#20242c` | Decorative dividers only |
+| `border-default` | `#d6d9de` | `#292e36` | Cards, rows, menus |
+| `border-strong` | `#8f9298` | `#656971` | Input edges. 3.1:1 (light) and 3.3:1 (dark). |
+| `border-focus` | `#8e77ff` | `#ab9fff` | Focus ring |
 
-### 2.4 Action (decisions: iris)
+### 2.4 Action (decisions: violet)
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `action-primary-bg` | `#6d4edf` | `#aca1ff` |
-| `action-primary-hover` | `#5739ba` | `#ccc7ff` |
-| `action-primary-pressed` | `#422991` | `#8873f7` |
-| `action-primary-fg` | `#ffffff` | `#0d0e14` |
-| `action-subtle-bg` | `#f0f0ff` | `#252046` |
-| `action-subtle-fg` | `#5739ba` | `#ccc7ff` |
-| `action-secondary-bg` | `#ffffff` | `#1d1d26` |
-| `action-secondary-border` | `#dcd9d4` | `#2d2d36` |
-| `action-secondary-fg` | `#0d0e14` | `#fcfbf8` |
-| `action-danger-bg` | `#cd1526` | `#cd1526` |
-| `action-danger-hover` | `#a90017` | `#e9504d` |
+| `action-primary-bg` | `#7353e9` | `#ab9fff` |
+| `action-primary-hover` | `#5c40c0` | `#c8c3ff` |
+| `action-primary-pressed` | `#473097` | `#8e77ff` |
+| `action-primary-fg` | `#ffffff` | `#0b0e14` |
+| `action-subtle-bg` | `#eeedff` | `#251f49` |
+| `action-subtle-fg` | `#5c40c0` | `#c8c3ff` |
+| `action-secondary-bg` | `#ffffff` | `#1a1e26` |
+| `action-secondary-border` | `#d6d9de` | `#292e36` |
+| `action-secondary-fg` | `#0b0e14` | `#fafbfd` |
+| `action-danger-bg` | `#cd1819` | `#cd1819` |
+| `action-danger-hover` | `#a90007` | `#e95145` |
 | `action-danger-fg` | `#ffffff` | `#ffffff` |
 
 ### 2.5 Draft layer
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `draft-surface` | `#f9f9ff` | `#1d1b30` |
-| `draft-border` | `#8873f7` | `#7669cd` |
-| `draft-fg` | `#5739ba` | `#ccc7ff` |
+| `draft-surface` | `#f7f7ff` | `#1d1a32` |
+| `draft-border` | `#8e77ff` | `#7c6dd9` |
+| `draft-fg` | `#5c40c0` | `#c8c3ff` |
 
-### 2.6 Agent (ember)
+### 2.6 Agent (bloom)
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `agent-fg` | `#b83c00` | `#ffb597` |
-| `agent-subtle` | `#fff5f1` | `#3e1b0e` |
-| `agent-solid` | `#f46c38` | `#ff9067` |
-| `agent-gradient-from` | `#6d4edf` | `#aca1ff` |
-| `agent-gradient-to` | `#f46c38` | `#ff9067` |
+| `agent-fg` | `#b03576` | `#ffb3d9` |
+| `agent-subtle` | `#fff5f9` | `#3c1929` |
+| `agent-solid` | `#f66eb0` | `#ff90c5` |
+| `agent-gradient-from` | `#7353e9` | `#ab9fff` |
+| `agent-gradient-to` | `#f66eb0` | `#ff90c5` |
 | `agent-gradient-angle` | `135` | `135` |
 
 ### 2.7 Status
@@ -118,38 +118,44 @@ Additional dark-theme values (not on a ramp):
 | `success-bg` | `#f6fcf7` | `#0d2818` |
 | `success-border` | `#cfefd8` | `#005423` |
 | `success-solid` | `#008843` | `#2ca564` |
-| `warning-fg` | `#754b00` | `#ffcb6f` |
-| `warning-bg` | `#fff9ec` | `#352206` |
-| `warning-border` | `#ffe0a4` | `#754b00` |
-| `warning-solid` | `#e89d00` | `#fcb442` |
-| `critical-fg` | `#a90017` | `#ffb8b0` |
-| `critical-bg` | `#fff7f6` | `#3c1715` |
-| `critical-border` | `#ffd7d1` | `#83000d` |
-| `critical-solid` | `#cd1526` | `#e9504d` |
-| `info-fg` | `#006097` | `#a4d9f9` |
-| `info-bg` | `#f5fbff` | `#0e2735` |
-| `info-border` | `#cbeafe` | `#004974` |
-| `info-solid` | `#0079b7` | `#0f97d1` |
+| `warning-fg` | `#715200` | `#ffd363` |
+| `warning-bg` | `#fff9eb` | `#322405` |
+| `warning-border` | `#ffe399` | `#715200` |
+| `warning-solid` | `#ecb000` | `#fbc024` |
+| `critical-fg` | `#a90007` | `#ffb8ac` |
+| `critical-bg` | `#fff7f6` | `#3c1713` |
+| `critical-border` | `#ffd7cf` | `#830001` |
+| `critical-solid` | `#cd1819` | `#e95145` |
+| `info-fg` | `#00688e` | `#93e0ff` |
+| `info-bg` | `#f1faff` | `#0b2833` |
+| `info-border` | `#bcedff` | `#00506d` |
+| `info-solid` | `#00688e` | `#11a7d7` |
 
-On `*-solid` fills, text is white, except `warning-solid`, which takes `#0d0e14`.
+On `*-solid` fills, text is white, except `warning-solid`, which takes `#0b0e14`.
 
 ### 2.8 Interaction states (overlays)
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `state-hover` | `rgba(13,14,20,0.04)` | `rgba(252,251,248,0.05)` |
-| `state-pressed` | `rgba(13,14,20,0.08)` | `rgba(252,251,248,0.09)` |
-| `state-selected` | `rgba(109,78,223,0.08)` | `rgba(172,161,255,0.12)` |
+| `state-hover` | `rgba(11,14,20,0.04)` | `rgba(250,251,253,0.05)` |
+| `state-pressed` | `rgba(11,14,20,0.08)` | `rgba(250,251,253,0.09)` |
+| `state-selected` | `rgba(115,83,233,0.08)` | `rgba(171,159,255,0.12)` |
 
 ### 2.9 Charts
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `chart-1` | `#8873f7` | `#aca1ff` |
-| `chart-2` | `#f46c38` | `#ff9067` |
-| `chart-3` | `#0f97d1` | `#69bcea` |
+| `chart-1` | `#8e77ff` | `#ab9fff` |
+| `chart-2` | `#f66eb0` | `#ff90c5` |
+| `chart-3` | `#11a7d7` | `#59c9f7` |
 | `chart-4` | `#2ca564` | `#73c692` |
-| `chart-5` | `#e89d00` | `#fcb442` |
+| `chart-5` | `#ecb000` | `#fbc024` |
+
+---
+
+## 2.10 Generative avatar palette
+
+Avatars are mesh gradients drawn from `chart-1`…`chart-5`, `action-subtle-bg` and `agent-subtle`, seeded randomly per person per session (see DESIGN_SYSTEM.md §10.2). Library seeds: `a`…`f`.
 
 ---
 
@@ -222,12 +228,12 @@ Values are size / line height in px, with letter spacing in em.
 
 | Token | Value |
 | --- | --- |
-| `radius-xs` | 4 |
-| `radius-sm` | 6 |
-| `radius-md` | 8 |
-| `radius-lg` | 12 |
-| `radius-xl` | 16 |
-| `radius-full` | 9999 |
+| `radius-xs` | 4 (checkboxes only) |
+| `radius-sm` | 6 (retired from new components) |
+| `radius-md` | 8 (small tiles, tooltips) |
+| `radius-lg` | 12 (options, menu items) |
+| `radius-xl` | 16 (every container) |
+| `radius-full` | 9999 (every control, avatars) |
 | `border-width` | 1 |
 | `border-width-draft` | 1.5 |
 | `border-dash-draft` | `4 3` (dash, gap) |
@@ -249,10 +255,10 @@ Values are size / line height in px, with letter spacing in em.
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `shadow-sm` | `0 1px 2px rgba(13,14,20,0.06)` | `0 1px 2px rgba(0,0,0,0.40)` |
-| `shadow-md` | `0 4px 12px rgba(13,14,20,0.08), 0 1px 2px rgba(13,14,20,0.04)` | `0 4px 12px rgba(0,0,0,0.50), 0 0 0 1px rgba(252,251,248,0.04)` |
-| `shadow-lg` | `0 12px 32px rgba(13,14,20,0.12), 0 2px 6px rgba(13,14,20,0.05)` | `0 12px 32px rgba(0,0,0,0.60), 0 0 0 1px rgba(252,251,248,0.05)` |
-| `shadow-xl` | `0 24px 64px rgba(13,14,20,0.18)` | `0 24px 64px rgba(0,0,0,0.70)` |
+| `shadow-sm` | `0 1px 2px rgba(11,14,20,0.06)` | `0 1px 2px rgba(0,0,0,0.40)` |
+| `shadow-md` | `0 4px 12px rgba(11,14,20,0.08), 0 1px 2px rgba(11,14,20,0.04)` | `0 4px 12px rgba(0,0,0,0.50), 0 0 0 1px rgba(250,251,253,0.04)` |
+| `shadow-lg` | `0 12px 32px rgba(11,14,20,0.12), 0 2px 6px rgba(11,14,20,0.05)` | `0 12px 32px rgba(0,0,0,0.60), 0 0 0 1px rgba(250,251,253,0.05)` |
+| `shadow-xl` | `0 24px 64px rgba(11,14,20,0.18)` | `0 24px 64px rgba(0,0,0,0.70)` |
 
 ---
 
@@ -317,7 +323,7 @@ Foundry.pen already has these 24 shadcn slot names. Point each one at the Foundr
 | `secondary-foreground` | `text-primary` |
 | `muted` | `surface-sunken` |
 | `muted-foreground` | `text-muted` |
-| `accent` | `#f6f4f1` light / `#23232d` dark (solid hover fill) |
+| `accent` | `#f3f4f7` light / `#20242c` dark (solid hover fill) |
 | `accent-foreground` | `text-primary` |
 | `destructive` | `action-danger-bg` |
 | `destructive-foreground` | `action-danger-fg` |
@@ -340,18 +346,18 @@ These mappings were applied to Foundry.pen on 1 Dec 2026.
 
 ## 9a. Foundry.pen legacy `f-*` variables
 
-Foundry.pen's Design System page was first built with its own `f-*` variables (copper accent, Inter Tight / Inter). They are kept so existing components keep working, but now hold Iris Forge values (themed on `mode`):
+Foundry.pen's Design System page was first built with its own `f-*` variables (copper accent, Inter Tight / Inter). They are kept so existing components keep working, but now hold Violet & Bloom values (themed on `mode`):
 
 | `f-*` variable | Now equals |
 | --- | --- |
 | `f-ink`, `f-text` | `text-primary` |
 | `f-bg` | `surface-panel` |
 | `f-bg-secondary` | `surface-base` |
-| `f-surface` | `#f6f4f1` light / `#1d1d26` dark |
+| `f-surface` | `#f3f4f7` light / `#1a1e26` dark |
 | `f-text-secondary`, `f-text-tertiary` | `text-muted` (the old tertiary level failed contrast) |
 | `f-border` | `border-subtle` |
 | `f-border-strong` | `border-default` |
-| `f-accent` | `action-primary-bg` (iris; was copper `#9E4E29`) |
+| `f-accent` | `action-primary-bg` (violet; was copper `#9E4E29`) |
 | `f-accent-soft` | `action-subtle-bg` |
 | `f-success` / `f-warning` / `f-critical` / `f-info` | `*-solid` |
 | `f-success-text` / `f-warning-text` / `f-critical-text` | `*-fg` |
@@ -359,7 +365,7 @@ Foundry.pen's Design System page was first built with its own `f-*` variables (c
 | `f-radius-md` / `f-radius-lg` | 8 / 12 |
 | `f-text-display` / `f-text-metric` / `f-text-h1` / `f-text-h2` | 36 / 40 / 22 (`heading-2`) / 15 (`title`) |
 
-New work should use the Iris Forge names, not `f-*`. The imported Lunaris kit's `g:` variables are locked; Foundry values reach Lunaris components through instance overrides.
+New work should use the Violet & Bloom names, not `f-*`. The imported Lunaris kit's `g:` variables are locked; Foundry values reach Lunaris components through instance overrides.
 
 ---
 
@@ -367,12 +373,12 @@ New work should use the Iris Forge names, not `f-*`. The imported Lunaris kit's 
 
 ```css
 :root {
-  --surface-base: #fcfbf8;
-  --text-primary: #0d0e14;
-  --action-primary-bg: #6d4edf;
+  --surface-base: #fafbfd;
+  --text-primary: #0b0e14;
+  --action-primary-bg: #7353e9;
   --action-primary-fg: #ffffff;
-  --draft-surface: #f9f9ff;
-  --draft-border: #8873f7;
+  --draft-surface: #f7f7ff;
+  --draft-border: #8e77ff;
   --radius-md: 8px;
   --space-4: 16px;
   --font-sans: "Geist", system-ui, sans-serif;
@@ -385,12 +391,12 @@ New work should use the Iris Forge names, not `f-*`. The imported Lunaris kit's 
 }
 
 [data-theme="dark"] {
-  --surface-base: #121219;
-  --text-primary: #fcfbf8;
-  --action-primary-bg: #aca1ff;
-  --action-primary-fg: #0d0e14;
-  --draft-surface: #1d1b30;
-  --draft-border: #7669cd;
+  --surface-base: #0f1319;
+  --text-primary: #fafbfd;
+  --action-primary-bg: #ab9fff;
+  --action-primary-fg: #0b0e14;
+  --draft-surface: #1d1a32;
+  --draft-border: #7c6dd9;
 }
 
 @media (prefers-reduced-motion: reduce) {

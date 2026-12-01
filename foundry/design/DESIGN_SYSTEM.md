@@ -1,6 +1,6 @@
 # Foundry Design System
 
-> **Status: approved 1 Dec 2026** (decisions P1–P12). Items tagged **[Open]** still need decisions; see §13. This specification turns the product documents into a visual identity and design system. It builds on [PRD.md](../docs/PRD.md), [DESIGN_RESEARCH.md](../docs/DESIGN_RESEARCH.md) and [CORE_USER_FLOW.md](../docs/CORE_USER_FLOW.md). Token names and values live in [DESIGN_TOKENS.md](DESIGN_TOKENS.md), and the two files must stay in step.
+> **Status: approved 1 Dec 2026** (decisions P1–P12). **Revision 2, 1 Dec 2026:** the palette was replaced by a personalised ClickUp-based palette, "Violet & Bloom" (§2.4); colour jobs, tokens and contrast rules are unchanged. Corners and avatars were also revised (§6.4, §10.2). Items tagged **[Open]** still need decisions; see §13. This specification turns the product documents into a visual identity and design system. It builds on [PRD.md](../docs/PRD.md), [DESIGN_RESEARCH.md](../docs/DESIGN_RESEARCH.md) and [CORE_USER_FLOW.md](../docs/CORE_USER_FLOW.md). Token names and values live in [DESIGN_TOKENS.md](DESIGN_TOKENS.md), and the two files must stay in step.
 
 ## How to read this document
 
@@ -20,7 +20,7 @@ All visual decisions (colour, type, spacing, shell sizes, motion) are **[Approve
 
 1. [Visual research principles](#1-visual-research-principles)
 2. [Three colour directions](#2-three-colour-directions)
-3. [Approved identity: Iris Forge](#3-approved-identity-iris-forge)
+3. [Approved identity: Violet & Bloom](#3-approved-identity-violet--bloom-revision-2)
 4. [Colour system](#4-colour-system)
 5. [Typography](#5-typography)
 6. [Foundations: spacing, layout, borders, radii, elevation, icons](#6-foundations)
@@ -78,7 +78,7 @@ Direction B is **[Approved]**. A and C are kept for the record and were not chos
 
 **Risk:** Orange as the action colour sits very close to warning and critical. An approve button that looks like an alert works against trust, so semantic colours have to be pushed apart, which weakens them.
 
-### Direction B: Iris Forge (approved)
+### Direction B: Iris Forge (approved, then re-coloured as Violet & Bloom in §2.4)
 
 **Rationale.** Warm ink neutrals keep the crafted quality of A. Iris, a blue-violet, becomes the colour of decisions: approve, focus, drafts awaiting approval and Needs you. Ember survives as the agent's signature, used in small amounts. Each colour has exactly one job.
 
@@ -113,7 +113,21 @@ Direction B is **[Approved]**. A and C are kept for the record and were not chos
 
 **Risk:** Blue is the default colour of SaaS and project tools. Saffron also collides with warning amber.
 
-### Why B was chosen
+### 2.4 Revision 2: Violet & Bloom (current)
+
+At the founder's request, the approved structure from Direction B is kept, but the colours now come from ClickUp's brand palette, personalised:
+
+| Role | ClickUp source | Foundry value (light / dark) | Change made |
+| --- | --- | --- | --- |
+| Decisions (was iris) | Violet `#7B68EE` | Violet 600 `#7353e9` / 400 `#ab9fff` | Hue nudged warmer; darkened for 5.1:1 white text |
+| Agent (was ember) | Pink `#FD71AF` | Bloom 700 text `#b03576`, 500 marks `#f66eb0` / 300 `#ffb3d9`, 400 `#ff90c5` | Used only for the agent and its gradient |
+| Info | Sky `#49CCF9` | Info 700 `#00688e` / 300 `#93e0ff` | Darkened for text contrast |
+| Warning | Yellow `#FFC800` | Warning 500 `#ecb000`, 800 text `#715200` | Ink text on solid fills |
+| Neutrals | Ink `#292D34` | Cool grey ramp, `#fafbfd` → `#0b0e14` | Replaces the warm paper ramp |
+
+The violet-to-bloom gradient (ClickUp's signature) is kept to the agent only. The five chart colours double as the generative avatar palette (§10.2).
+
+### Why B was chosen (original approval)
 
 | Criterion | A · Ink & Ember | **B · Iris Forge** | C · Cobalt Signal |
 | --- | --- | --- | --- |
@@ -126,22 +140,22 @@ Direction B is **[Approved]**. A and C are kept for the record and were not chos
 
 ---
 
-## 3. Approved identity: Iris Forge
+## 3. Approved identity: Violet & Bloom (revision 2)
 
 **[Approved]**
 
-**Idea.** A calm, warm workshop where the agent's work glows until you approve it. The interface is mostly ink on paper. Colour appears where something waits for a decision (iris) or where the agent is at work (ember).
+**Idea.** A personalised take on ClickUp's palette: vivid but disciplined. The interface is mostly cool neutrals. Colour appears where something waits for a decision (violet) or where the agent is at work (bloom).
 
 **Colour jobs** (the most important rule in this system):
 
 | Colour | Its only job | Never used for |
 | --- | --- | --- |
-| **Iris** | Decisions: primary buttons, approve, focus rings, selected states, the draft layer, Needs you | Decoration, status, large backgrounds |
-| **Ember** | The agent: its spark mark, thinking indicator, "Suggested" provenance, the agent gradient | Buttons, errors, warnings, body text |
-| **Ink and paper** | Everything else: text, surfaces, borders, approved records | — |
+| **Violet** | Decisions: primary buttons, approve, focus rings, selected states, the draft layer, Needs you | Decoration, status, large backgrounds |
+| **Bloom** | The agent: its spark mark, thinking indicator, "Suggested" provenance, the agent gradient | Buttons, errors, warnings, body text |
+| **Neutrals** | Everything else: text, surfaces, borders, approved records | — |
 | **Semantic** | Status only: success, warning, critical, info | Brand moments |
 
-**Agent gradient.** Iris to ember, at 135°. Only used for:
+**Agent gradient.** Violet to bloom, at 135° (ClickUp's signature move, kept to two colours). Only used for:
 - the thinking or working indicator
 - the composer's edge while the agent is responding
 - the brand mark
@@ -160,21 +174,21 @@ All values are **[Approved]** (Direction B). Full ramps and per-theme semantic v
 
 Generated in OKLCH so steps are perceptually even, then converted to hex.
 
-| Step | Neutral (paper → ink) | Iris | Ember | Success | Warning | Critical | Info |
+| Step | Neutral (cool grey → ink) | Violet | Bloom | Success | Warning | Critical | Info |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 50 | `#fcfbf8` | `#f9f9ff` | `#fff5f1` | `#f6fcf7` | `#fff9ec` | `#fff7f6` | `#f5fbff` |
-| 100 | `#f6f4f1` | `#f0f0ff` | `#ffe9df` | `#e7f7ec` | `#ffefcf` | `#ffebe8` | `#e6f5ff` |
-| 200 | `#eae7e3` | `#e2e0ff` | `#ffd2bf` | `#cfefd8` | `#ffe0a4` | `#ffd7d1` | `#cbeafe` |
-| 300 | `#dcd9d4` | `#ccc7ff` | `#ffb597` | `#aae0bc` | `#ffcb6f` | `#ffb8b0` | `#a4d9f9` |
-| 400 | `#a8a49f` | `#aca1ff` | `#ff9067` | `#73c692` | `#fcb442` | `#ff8880` | `#69bcea` |
-| 500 | `#6f6f76` | `#8873f7` | `#f46c38` | `#2ca564` | `#e89d00` | `#e9504d` | `#0f97d1` |
-| 600 | `#54545c` | `#6d4edf` | `#df500c` | `#008843` | `#bd7d00` | `#cd1526` | `#0079b7` |
-| 700 | `#3f3f47` | `#5739ba` | `#b83c00` | `#006e31` | `#976200` | `#a90017` | `#006097` |
-| 800 | `#25252e` | `#422991` | `#8e2d00` | `#005423` | `#754b00` | `#83000d` | `#004974` |
-| 900 | `#16161e` | `#2b1a62` | `#671f00` | `#003715` | `#553600` | `#590007` | `#00304e` |
-| 950 | `#0d0e14` | `#1a0f41` | `#451402` | `#00230b` | `#3a2400` | `#3a0003` | `#001e33` |
+| 50 | `#fafbfd` | `#f7f7ff` | `#fff5f9` | `#f6fcf7` | `#fff9eb` | `#fff7f6` | `#f1faff` |
+| 100 | `#f3f4f7` | `#eeedff` | `#ffe7f3` | `#e7f7ec` | `#fff2ce` | `#ffebe7` | `#def6ff` |
+| 200 | `#e6e8ec` | `#dddbff` | `#ffcfe6` | `#cfefd8` | `#ffe399` | `#ffd7cf` | `#bcedff` |
+| 300 | `#d6d9de` | `#c8c3ff` | `#ffb3d9` | `#aae0bc` | `#ffd363` | `#ffb8ac` | `#93e0ff` |
+| 400 | `#a1a5ab` | `#ab9fff` | `#ff90c5` | `#73c692` | `#fbc024` | `#ff887a` | `#59c9f7` |
+| 500 | `#6c7077` | `#8e77ff` | `#f66eb0` | `#2ca564` | `#ecb000` | `#e95145` | `#11a7d7` |
+| 600 | `#51555d` | `#7353e9` | `#d64992` | `#008843` | `#be8c00` | `#cd1819` | `#0084b3` |
+| 700 | `#3b4048` | `#5c40c0` | `#b03576` | `#006e31` | `#946d00` | `#a90007` | `#00688e` |
+| 800 | `#22272f` | `#473097` | `#88285a` | `#005423` | `#715200` | `#830001` | `#00506d` |
+| 900 | `#13171f` | `#2d1d65` | `#621b40` | `#003715` | `#533b00` | `#590002` | `#003449` |
+| 950 | `#0b0e14` | `#1a0f41` | `#42122a` | `#00230b` | `#392800` | `#3a0001` | `#001f2d` |
 
-The neutral ramp is warm (paper) in its light half and ink (slightly violet) in its dark half. Light surfaces feel like paper, and dark surfaces feel like ink rather than grey.
+The neutral ramp is a cool grey with a slight blue-ink cast (hue 262, close to ClickUp's ink `#292D34`), so violet and bloom read cleanly against it.
 
 ### 4.2 Semantic roles
 
@@ -197,20 +211,20 @@ Components use these names, never the ramp steps directly.
 | --- | --- | --- |
 | `text-primary` on `surface-base` | 18.6:1 | 18.6:1 |
 | `text-muted` on `surface-base` | 4.8:1 | 7.8:1 |
-| `action-primary-fg` on `action-primary-bg` | 5.5:1 | 8.5:1 |
-| `border-strong` (input edges) on surface | 3.0:1 | 3.3:1 |
-| `draft-border` on its surface | 3.6:1 | 3.7:1 |
-| `border-focus` on surface | 3.5:1 | 8.5:1 |
+| `action-primary-fg` on `action-primary-bg` | 5.1:1 | 8.4:1 |
+| `border-strong` (input edges) on surface | 3.1:1 | 3.3:1 |
+| `draft-border` on its surface | 3.2:1 | 4.1:1 |
+| `border-focus` on surface | 3.3:1 | 8.4:1 |
 | Status `-fg` on status `-bg` | 4.9–7.4:1 | ≥9:1 |
 
 `border-subtle` and `border-default` are for decorative dividers. They're intentionally below 3:1, so they must not be the only cue for a control's boundary.
 
 ### 4.4 Usage rules
 
-1. A screen should be at least 90% neutral. If iris shows up in more than a few places outside the draft layer, something is wrong.
-2. Only one solid iris button per view: the main decision.
+1. A screen should be at least 90% neutral. If violet shows up in more than a few places outside the draft layer, something is wrong.
+2. Only one solid violet button per view: the main decision.
 3. Status is never shown by colour alone. Always pair it with an icon or text ("2 overdue").
-4. Ember never appears on a control the founder clicks, except the agent's own "Stop" in the composer.
+4. Bloom never appears on a control the founder clicks, except the agent's own "Stop" in the composer.
 5. Charts use `chart-1`…`chart-5` (see tokens), not status colours, unless the chart shows status.
 
 ---
@@ -240,7 +254,7 @@ Availability and licences were checked on 1 Dec 2026 (sources at the end of this
 | Interface and conversation | **Geist** | 400, 500, 600 | Very readable at 12–14 px, good tabular figures, built for interfaces. |
 | IDs, versions, numbers in tables | **Geist Mono** | 400, 500 | Same family as Geist. Version labels ("v3") and IDs line up. |
 
-**Risk to note:** Geist is closely tied to Vercel's own identity. Instrument Sans in headings and the Iris Forge colours are what keep Foundry from reading as Vercel. If you'd rather avoid Geist, Plus Jakarta Sans is the drop-in alternative for the interface. **[Open]**
+**Risk to note:** Geist is closely tied to Vercel's own identity. Instrument Sans in headings and the Violet & Bloom colours are what keep Foundry from reading as Vercel. If you'd rather avoid Geist, Plus Jakarta Sans is the drop-in alternative for the interface. **[Open]**
 
 **Instrument Sans width axis:** use the default width (100). Pencil support for the width axis is unconfirmed, so condensed widths are not part of this system.
 
@@ -316,14 +330,17 @@ A 4 px base: `0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80`.
 
 ### 6.4 Corner radii
 
+**Rule (revision 2): one rounded language.** Everything a person clicks is a pill; everything that holds content has the same soft 16 px corner. Nothing in the product is square-cornered.
+
 | Token | Value | Use |
 | --- | --- | --- |
-| `radius-xs` | 4 | Badges, checkboxes, small chips |
-| `radius-sm` | 6 | Buttons, inputs, menu items, nav items |
-| `radius-md` | 8 | Cards, rows in grouped lists, tooltips |
-| `radius-lg` | 12 | Dialogs, the approval summary, drawers, message blocks |
-| `radius-xl` | 16 | Composer |
-| `radius-full` | 9999 | Context chips, avatars, progress tracks |
+| `radius-full` | 9999 | **All controls:** buttons, inputs, context chips, badges, nav items, toggles, progress tracks, avatars, the agent mark |
+| `radius-xl` | 16 | **All containers:** cards, the composer, chat bubbles, draft areas, question cards, alerts, dialogs, the approval summary, drawers |
+| `radius-lg` | 12 | Selectable rows inside a container: answer options, menu items |
+| `radius-md` | 8 | Small tiles: project icon tiles, tooltips |
+| `radius-xs` | 4 | Checkboxes only |
+
+`radius-sm` (6) is retired from new components.
 
 ### 6.5 Elevation and shadows
 
@@ -351,7 +368,7 @@ Foundry-specific glyphs to draw (Lucide has none of these):
 
 | Glyph | Meaning |
 | --- | --- |
-| Agent spark | Ember, used for the agent and the "Suggested" provenance |
+| Agent spark | Bloom, used for the agent and the "Suggested" provenance |
 | Draft | A dashed square |
 | Lineage | Goal ← project ← task |
 | Receipt | Saved to the workspace |
@@ -376,7 +393,7 @@ Foundry-specific glyphs to draw (Lucide has none of these):
 **Principles**
 1. **Motion explains state, not style.** Animate only when something changes state: draft to approved, arriving content, a panel opening.
 2. **The agent moves, records don't.** Animation that suggests life (shimmer, gradient drift) belongs only to the agent. Approved records appear and change without flourish.
-3. **Approval is the one ceremonial moment.** When a plan is saved, draft items turn solid: the dashed edge closes and the iris wash fades over 280 ms, staggered 20 ms per item, capped at 400 ms in total.
+3. **Approval is the one ceremonial moment.** When a plan is saved, draft items turn solid: the dashed edge closes and the violet wash fades over 280 ms, staggered 20 ms per item, capped at 400 ms in total.
 4. **Never block the conversation.** No animation delays the composer.
 5. **Reduced motion means instant.** All transitions become 0 ms. The thinking indicator becomes a static label ("Working…").
 
@@ -413,9 +430,9 @@ Foundry-specific glyphs to draw (Lucide has none of these):
 | Principle | Visual rule |
 | --- | --- |
 | Drafts look different from approved records | Drafts have a dashed `draft-border` edge, a `draft-surface` wash and a "Draft" label. Approved records have a solid `border-default` and a neutral surface. Colour is never the only cue: the dashed edge and the label always appear too. |
-| Every generated field has provenance | A `caption`-size label after each field: You said · Workspace · Derived · Suggested (with the ember spark) · Unresolved. |
+| Every generated field has provenance | A `caption`-size label after each field: You said · Workspace · Derived · Suggested (with the bloom spark) · Unresolved. |
 | No fabricated business facts | Unresolved fields show a muted empty value ("No date", "Unassigned", "target needed") in `text-muted` with a dotted underline. They're never blank, and never placeholder text that looks like data. |
-| AI changes need review and approval | Change sets use + / ~ / − markers with `success` / `info` / `critical` foreground colours, plus text. Approval is the single solid iris button. |
+| AI changes need review and approval | Change sets use + / ~ / − markers with `success` / `info` / `critical` foreground colours, plus text. Approval is the single solid violet button. |
 | Goals lead with outcomes | The goal headline uses `metric-xl`. Completion percentage is secondary, at `body-sm`. |
 | Tasks keep their lineage | A lineage indicator on every task and project, in draft and approved states. |
 | The conversation is always reachable | Shell rules in §9. The centre panel is never hidden or covered on desktop. |
@@ -458,7 +475,7 @@ Behaviour is **[Agreed]** (CORE_USER_FLOW conventions and accepted decision 10).
 ### 9.4 Separation between panels
 
 - Panels are separated by tone and a 1 px `border-subtle` line, not by shadows or gaps.
-- Light theme: the canvas is the warmest, the conversation is paper and the context panel is white.
+- Light theme: the canvas is the darkest grey, the conversation is near-white and the context panel is white.
 - Dark theme: L is darkest and R is the lightest.
 
 ---
@@ -472,11 +489,11 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 #### Button
 - **Purpose:** trigger an action.
 - **Structure:** optional leading icon · label · optional trailing icon or keyboard hint.
-- **Variants:** `primary` (iris, one per view) · `secondary` (neutral, bordered) · `ghost` · `danger` · `agent` (ember text, used only for Stop).
+- **Variants:** `primary` (violet, one per view) · `secondary` (neutral, bordered) · `ghost` · `danger` · `agent` (bloom text, used only for Stop).
 - **Sizes:** sm 28 · md 32 · lg 40 (approval only).
 - **States:** default · hover · pressed · focus · disabled · loading (spinner replaces the leading icon; width stays fixed).
 - **Behaviour:** a loading button can't be pressed twice (CORE_USER_FLOW EC-25).
-- **Tokens:** `action-*`, `radius-sm`, `body-strong`, `duration-instant`.
+- **Tokens:** `action-*`, `radius-full`, `body-strong`, `duration-instant`.
 
 #### Input
 - **Purpose:** single-line text entry.
@@ -485,7 +502,7 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **Sizes:** sm 28 · md 32.
 - **States:** default · hover · focus · filled · disabled · read-only · error.
 - **Behaviour:** inline variant: Enter keeps, Esc cancels.
-- **Tokens:** `surface-raised`, `border-strong`, `border-focus`, `critical-fg`, `radius-sm`.
+- **Tokens:** `surface-raised`, `border-strong`, `border-focus`, `critical-fg`, `radius-full` (text areas use `radius-xl`).
 
 #### Text area
 - **Purpose:** multi-line entry (descriptions).
@@ -505,20 +522,20 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **Structure:** text, with an optional keyboard hint.
 - **Variants:** default · rich (two lines, for provenance: "Derived: 1 Dec 2026 + 90 days").
 - **Behaviour:** 400 ms delay on hover, immediate on focus. Never holds essential information.
-- **Tokens:** inverse surface (ink in light, paper in dark), `caption`, `radius-md`.
+- **Tokens:** inverse surface (ink in light, near-white in dark), `caption`, `radius-md`.
 
 #### Dialog
 - **Purpose:** a blocking decision.
 - **Structure:** title · body · footer actions (primary on the right).
 - **Variants:** confirm · destructive confirm (lists what will be deleted, e.g. Undo save).
 - **Behaviour:** focus is trapped and returns to the trigger when closed. Esc cancels.
-- **Tokens:** `surface-overlay`, `shadow-xl`, `radius-lg`, scrim.
+- **Tokens:** `surface-overlay`, `shadow-xl`, `radius-xl`, scrim.
 
 #### Badge
 - **Purpose:** short status or count.
 - **Variants:** neutral · draft · success · warning · critical · info · count.
 - **Structure:** optional icon · text. Status badges always include text.
-- **Tokens:** `*-bg`, `*-fg`, `label-xs`, `radius-xs`.
+- **Tokens:** `*-bg`, `*-fg`, `label-xs`, `radius-full`.
 
 #### Tabs
 - **Purpose:** switch views within a panel.
@@ -531,24 +548,33 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **Structure:** icon · label · count (only once records exist) · optional Needs you count (Home).
 - **Variants:** expanded · rail (icon only, with a tooltip).
 - **States:** default · hover · selected (`state-selected` with `text-primary`) · focus.
-- **Tokens:** `radius-sm`, `body`, `state-*`.
+- **Tokens:** `radius-full`, `body`, `state-*`.
 
 ### 10.2 AI components
 
 #### Conversation message
 - **Purpose:** one turn in the conversation.
 - **Structure:**
-  - Founder: their text in a `surface-raised` block, right-aligned up to 80% width.
+  - Founder: their text in a `surface-sunken` bubble (`radius-xl`), right-aligned up to 80% width, with their generative avatar beside it.
+  - Agent: no name or timestamp label. A 24 px circular mark with the agent gradient replaces the eyebrow.
   - Agent: left-aligned at full width, no bubble, with the agent spark in the gutter.
 - **Variants:** founder · agent · system note (e.g. "Draft kept").
 - **States:** sending · sent · failed (retry) · streaming · stopped ("Stopped" label) · error.
-- **Tokens:** `body-lg`, `agent-fg` (spark), `text-muted` (timestamps).
+- **Tokens:** `body-lg`, `agent-gradient-*` (mark), `radius-xl`.
+
+#### Generative avatar
+- **Purpose:** give every person who talks to the agent a recognisable, non-photographic identity without asking for a photo.
+- **Structure:** a 24–28 px circle (`radius-full`) filled with a 3×3 mesh gradient plus one soft blurred orb, drawn only from `chart-1`…`chart-5`, `action-subtle-bg` and `agent-subtle`.
+- **Variants:** seeds `a`…`f` in the library; in the product the pattern is generated from a random seed.
+- **Behaviour:** a new random seed is drawn for each person per session, so the avatar changes between sessions but stays the same within one conversation. A person can re-roll it from their profile, or pin one they like. Uploaded photos, when supported, replace it.
+- **Accessibility:** decorative; the person's name is the accessible label.
+- **Tokens:** `chart-1`…`chart-5`, `action-subtle-bg`, `agent-subtle`, `radius-full`.
 
 #### AI response block
 - **Purpose:** structured content inside an agent message: lists, tables, summaries ("What I assumed / What's open / Biggest risk").
 - **Structure:** optional heading · body.
 - **Variants:** summary · risk (warning-tinted edge) · realism note (with choices, CORE_USER_FLOW Stage 3).
-- **Tokens:** `surface-sunken`, `radius-lg`, `title`, `body`.
+- **Tokens:** `surface-sunken`, `radius-xl`, `title`, `body`.
 
 #### Composer
 - **Purpose:** the founder's input, always present.
@@ -559,7 +585,7 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
   - typing
   - agent working: gradient edge, Stop replaces Send
   - disabled offline: message kept
-- **Tokens:** `surface-raised`, `radius-xl`, `shadow-sm`, `agent-gradient-*`.
+- **Tokens:** `surface-raised`, `radius-xl`, `shadow-sm`, `agent-gradient-*`. Send and attach buttons are pills.
 
 #### Context chip
 - **Purpose:** show what the agent can see, and let the founder remove it.
@@ -573,7 +599,7 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **Purpose:** show what the agent understood before it plans (Stage 2).
 - **Structure:** heading "Here's what I understood" · fact rows (fact · value · provenance) · "Still open" group · next-step line.
 - **States:** streaming · complete · a fact being edited · fact corrected.
-- **Tokens:** `surface-raised`, `radius-lg`, `body`, `caption`.
+- **Tokens:** `surface-raised`, `radius-xl`, `body`, `caption`. Each fact row has a 16 px leading icon (flag, schedule, group…).
 
 #### Clarification question card
 - **Purpose:** ask up to 4 questions in a round (Stage 3).
@@ -581,13 +607,13 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **States per question:** open · answered · skipped.
 - **Card states:** unanswered · partly answered · submitted.
 - **Behaviour:** options never suggest numbers (AC-3.3). The target field starts empty.
-- **Tokens:** `surface-raised`, `action-subtle-*` for selected options, `radius-lg`.
+- **Tokens:** `surface-raised`, `action-subtle-*` for selected options, `radius-xl` for the card, `radius-lg` for options.
 
 #### Change set preview
 - **Purpose:** show a proposed change before it applies (Stage 7, S-18).
 - **Structure:** summary line · groups by project · rows with + / ~ / − markers · "Skipped N items you edited" with an include option · Apply / Discard.
 - **States:** preview · applying · applied (new version label) · discarded.
-- **Tokens:** `success-fg`, `info-fg`, `critical-fg`, `mono-sm` for the version, `radius-lg`.
+- **Tokens:** `success-fg`, `info-fg`, `critical-fg`, `mono-sm` for the version, `radius-xl`.
 
 #### AI recommendation card
 - **Purpose:** Next up (Stage 10).
@@ -599,7 +625,7 @@ Behaviour is **[Agreed]** where it comes from CORE_USER_FLOW. Structure, variant
 - **Purpose:** state what was actually saved (Stage 9).
 - **Structure:** "Saved to your workspace" (linked items and counts) · "Not saved" · "Still open" · version line · Undo save (while available).
 - **Variants:** plan saved · change applied · undo completed.
-- **Tokens:** `success-fg` icon, `surface-raised`, `radius-lg`, `mono-sm`.
+- **Tokens:** `success-fg` icon, `surface-raised`, `radius-xl`, `mono-sm`.
 
 ### 10.3 Workspace components
 
@@ -610,14 +636,14 @@ Every workspace component has a **draft** and an **approved** variant.
 - **Structure:** metric headline (`metric-xl`, e.g. "200 paying customers") · title · target date and days left · progress (secondary) · project count · provenance labels (draft only).
 - **Variants:** draft · draft needs info · approved · compact (list).
 - **States:** default · hover · selected · editing a field.
-- **Tokens:** `metric-xl`, `heading-3`, `draft-*`, `radius-md`.
+- **Tokens:** `metric-xl`, `heading-3`, `draft-*`, `radius-xl`. Property rows have leading icons (flag, person, list).
 
 #### Project card
 - **Purpose:** a project inside a goal.
 - **Structure:** name · outcome ("Done when…") · lead (role or person) · suggested window or dates · priority · task count · lineage indicator.
 - **Variants:** draft · approved · removed (struck through, with Restore) · kept as draft.
 - **States:** collapsed · expanded · regenerating · failed (Retry).
-- **Tokens:** `title`, `body-sm`, `draft-*`, `radius-md`.
+- **Tokens:** `title`, `body-sm`, `draft-*`. A 24 px icon tile (`radius-md`, `surface-sunken`) holds a folder glyph in the project's chart colour (`chart-1`…`chart-5`), ClickUp-style.
 
 #### Task row
 - **Purpose:** one task in a list (dense).
@@ -670,7 +696,7 @@ Every workspace component has a **draft** and an **approved** variant.
   - saving
   - failed ("Nothing was saved")
   - success (closes)
-- **Tokens:** `surface-overlay`, `shadow-lg`, `radius-lg`, `heading-2`.
+- **Tokens:** `surface-overlay`, `shadow-lg`, `radius-xl`, `heading-2`.
 
 #### Version history
 - **Purpose:** list plan versions, compare and restore (FR-08).
@@ -693,7 +719,7 @@ Used by every generated field.
 | --- | --- |
 | You said · Workspace | `text-muted` |
 | Derived | `text-muted`, with a tooltip showing the calculation |
-| Suggested | Ember spark plus `agent-fg` |
+| Suggested | Bloom spark plus `agent-fg` |
 | Unresolved | `text-muted`, dotted underline |
 
 **Tokens:** `caption`.
@@ -706,14 +732,14 @@ Used by every generated field.
 
 | Element | Light | Dark |
 | --- | --- | --- |
-| Canvas (L) | Paper 100 `#f6f4f1` | Ink `#0d0e14` |
-| Conversation (C) | Paper 50 `#fcfbf8` | `#121219` |
-| Context panel (R) | White `#ffffff` | `#16161e` |
-| Cards | White, bordered | `#1d1d26`, bordered |
-| Overlays | White, shadow | `#23232d`, shadow |
-| Primary action | Iris 600, white text | Iris 400, ink text |
-| Draft surface / edge | Iris 50 / Iris 500 dashed | `#1d1b30` / `#7669cd` dashed |
-| Agent | Ember 700 text, Ember 500 marks | Ember 300 text, Ember 400 marks |
+| Canvas (L) | Neutral 100 `#f3f4f7` | Ink `#0b0e14` |
+| Conversation (C) | Neutral 50 `#fafbfd` | `#0f1319` |
+| Context panel (R) | White `#ffffff` | `#13171f` |
+| Cards | White, bordered | `#1a1e26`, bordered |
+| Overlays | White, shadow | `#20242c`, shadow |
+| Primary action | Violet 600, white text | Violet 400, ink text |
+| Draft surface / edge | Violet 50 / Violet 500 dashed | `#1d1a32` / `#7c6dd9` dashed |
+| Agent | Bloom 700 text, Bloom 500 marks | Bloom 300 text, Bloom 400 marks |
 
 **Rules**
 - **Dark mode is not inverted light mode.** Elevated surfaces get lighter, not darker.
@@ -730,7 +756,7 @@ Used by every generated field.
 | File | Purpose |
 | --- | --- |
 | `foundry/design/foundry-design-system.pen` | **Reserved** for the reusable library: variables, foundations and components. It hasn't been created yet: create it from pen.dev (File › New, then save to this path). The pencil tools can't create a file at a chosen path. |
-| `foundry.pen` | Your application design file, at `~/Documents/Foundry.pen` (see §13). Its Design System page was connected to Iris Forge on 1 Dec 2026: all tokens added, its `f-*` variables remapped (DESIGN_TOKENS.md §9a), and components built on the Lunaris kit restyled through instance overrides. Preview dark mode with both theme axes set: `mode: dark` and `g:Mode: Dark`. |
+| `foundry.pen` | Your application design file, at `~/Documents/Foundry.pen` (see §13). Its Design System page was connected to Violet & Bloom on 1 Dec 2026: all tokens added, its `f-*` variables remapped (DESIGN_TOKENS.md §9a), and components built on the Lunaris kit restyled through instance overrides. Preview dark mode with both theme axes set: `mode: dark` and `g:Mode: Dark`. |
 
 ### 12.2 Variables
 
@@ -769,13 +795,13 @@ Used by every generated field.
 
 | # | Decision | Proposal | Section |
 | --- | --- | --- | --- |
-| P1 | Colour direction | **B · Iris Forge** (over A · Ink & Ember and C · Cobalt Signal) | §2–3 |
-| P2 | Colour jobs | Iris = decisions, Ember = agent, neutrals for everything else | §3 |
+| P1 | Colour direction | **B · Violet & Bloom** (over A · Ink & Bloom and C · Cobalt Signal) | §2–3 |
+| P2 | Colour jobs | Violet = decisions, Bloom = agent, neutrals for everything else | §3 |
 | P3 | Full colour values | Ramps and semantic tokens as listed | §4, tokens |
 | P4 | Typefaces | Instrument Sans (headings) + Geist (interface) + Geist Mono | §5 |
 | P5 | Type scale | 14 px interface base, 15 px conversation | §5.3 |
 | P6 | Spacing, radii, borders, elevation | As listed | §6 |
-| P7 | Draft treatment | Dashed 1.5 px iris edge plus wash plus "Draft" label | §6.3, §8 |
+| P7 | Draft treatment | Dashed 1.5 px violet edge plus wash plus "Draft" label | §6.3, §8 |
 | P8 | Icon set | Lucide | §6.6 |
 | P9 | Breakpoints | 768 / 1200 / 1440 | §6.7 |
 | P10 | Shell sizes | L 240 / 56 rail, R 400 (340–560), C min 420, review C 380 | §9 |
