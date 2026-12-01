@@ -1,6 +1,12 @@
 import {
   CalendarDays,
   Check,
+  CircleAlert,
+  CircleDot,
+  CircleX,
+  EyeOff,
+  Layers,
+  MessageSquare,
   ChevronDown,
   ChevronRight,
   Circle,
@@ -238,34 +244,151 @@ function GoalCard({ g, draft, onOpen }: { g: Goal; draft?: boolean; onOpen?: () 
   )
 }
 
+const BOARD_COLUMNS: { health: Health; label: string; icon: typeof Circle; pill: string; well: string }[] = [
+  { health: "draft", label: "Draft", icon: CircleDashed, pill: "border-[1.5px] border-dashed border-draft-border bg-draft text-draft-fg", well: "bg-action-subtle/40" },
+  { health: "on-track", label: "On track", icon: CircleDot, pill: "bg-success-bg text-success", well: "bg-success-bg/60" },
+  { health: "at-risk", label: "At risk", icon: CircleAlert, pill: "bg-warning-bg text-warning", well: "bg-warning-bg/60" },
+  { health: "behind", label: "Behind", icon: CircleX, pill: "bg-critical-bg text-critical", well: "bg-critical-bg/60" },
+  { health: "done", label: "Achieved", icon: CircleCheck, pill: "bg-action-subtle text-action-subtle-fg", well: "bg-action-subtle/40" },
+]
+
+/** Kanban card: outcome first, then progress, deadline, projects and owner. */
+function BoardCard({ g, draft, onOpen }: { g: Goal; draft?: boolean; onOpen?: () => void }) {
+  const projects = g.projectIds.length || g.projectCountOnly || 0
+  return (
+    <article
+      onClick={onOpen}
+      className={cn(
+        "space-y-2.5 rounded-[14px] border p-3.5 text-left",
+        draft ? "border-[1.5px] border-dashed border-draft-border bg-draft" : "cursor-pointer border-line-subtle bg-raised shadow-xs transition-colors hover:border-line",
+      )}
+    >
+      <div className="flex items-start gap-2">
+        <p className="flex-1 text-xs leading-snug text-fg-muted">{g.title}</p>
+        <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-sunken" title={g.owner.kind === "you" ? "Owner: you" : "Owner"}>
+          <UserRound className="size-2.75 text-fg-secondary" aria-hidden />
+        </span>
+      </div>
+      <p className="font-heading text-xl leading-tight font-semibold tracking-[-0.01em] text-fg">{g.metric}</p>
+      {g.progress === null || draft ? (
+        <p className="text-xs text-draft-fg">Tracked after approval</p>
+      ) : (
+        <div className="flex items-center gap-2">
+          <Bar value={g.progress} tone={toneOf(g.health)} />
+          <span className="font-mono text-[11px] text-fg-secondary">{g.progress}%</span>
+        </div>
+      )}
+      <div className={cn("flex items-center gap-2.5 border-t pt-2 text-[11px] text-fg-muted", draft ? "border-draft-border/50" : "border-line-subtle")}>
+        <span className="flex items-center gap-1">
+          <CalendarDays className="size-3" aria-hidden />
+          {g.deadline.split(" · ")[0]}
+        </span>
+        <span className="flex items-center gap-1">
+          <FolderKanban className="size-3" aria-hidden />
+          {draft ? `${projects} drafts` : `${projects} projects`}
+        </span>
+      </div>
+      {draft && (
+        <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-raised px-2 text-[11px] text-draft-fg">
+          <MessageSquare className="size-2.75" aria-hidden />
+          From Launch plan
+        </span>
+      )}
+    </article>
+  )
+}
+
 export function GoalsView({ draft, approved, onOpen, onNew }: { draft?: DraftPlan; approved?: Goal; onOpen: Open; onNew: () => void }) {
-  const [filter, setFilter] = useState<"all" | "approved" | "drafts">("all")
+  const [mode, setMode] = useState<"board" | "list">("board")
+  const [showEmpty, setShowEmpty] = useState(false)
   const live = [...(approved ? [approved] : []), ...GOALS]
-  const show = (k: "approved" | "drafts") => filter === "all" || filter === k
+  const all: { g: Goal; draft?: boolean }[] = [...(draft ? [{ g: draft.goal, draft: true }] : []), ...live.map((g) => ({ g }))]
+  const inColumn = (h: Health) => all.filter((x) => (x.draft ? "draft" : x.g.health) === h)
+  const open = BOARD_COLUMNS.filter((c) => showEmpty || inColumn(c.health).length > 0)
+  const hidden = BOARD_COLUMNS.filter((c) => inColumn(c.health).length === 0)
+
   return (
     <>
       <ViewHeader>
-        <Title count={live.length + (draft ? 1 : 0)}>Goals</Title>
-        <span className="flex-1" />
+        <Title count={all.length}>Goals</Title>
         <Segmented
-          label="Filter goals"
-          value={filter}
-          onChange={setFilter}
+          label="Goal view"
+          value={mode}
+          onChange={setMode}
           options={[
-            { id: "all", label: "All", count: live.length + (draft ? 1 : 0) },
-            { id: "approved", label: "Approved", count: live.length },
-            { id: "drafts", label: "Drafts", count: draft ? 1 : 0 },
+            { id: "board", label: "Board" },
+            { id: "list", label: "List" },
           ]}
         />
+        <span className="flex-1" />
+        <span className="hidden items-center gap-1.5 rounded-full border border-line-subtle px-2.5 py-1 text-xs text-fg-secondary lg:flex">
+          <Layers className="size-3.5" aria-hidden />
+          Group: Status
+        </span>
         <Button variant="outline" onClick={onNew}>
           <Plus /> New goal
         </Button>
       </ViewHeader>
-      <Body>
-        {show("approved") && live.map((g) => <GoalCard key={g.id} g={g} onOpen={g.id === "new" ? undefined : () => onOpen({ kind: "goal", id: g.id })} />)}
-        {show("drafts") && draft && <GoalCard g={{ ...draft.goal, projectIds: [], projectCountOnly: undefined }} draft />}
-        {filter === "drafts" && !draft && <p className="text-sm text-fg-muted">No draft goals. Drafts appear here while a plan is being shaped in a conversation.</p>}
-      </Body>
+
+      {mode === "list" ? (
+        <Body>
+          {live.map((g) => (
+            <GoalCard key={g.id} g={g} onOpen={g.id === "new" ? undefined : () => onOpen({ kind: "goal", id: g.id })} />
+          ))}
+          {draft && <GoalCard g={{ ...draft.goal, projectIds: [], projectCountOnly: undefined }} draft />}
+        </Body>
+      ) : (
+        <div className="flex flex-1 gap-3 overflow-x-auto px-6 pt-4.5 pb-6">
+          {open.map((c) => {
+            const items = inColumn(c.health)
+            const Icon = c.icon
+            return (
+              <section key={c.health} aria-label={c.label} className={cn("flex w-55 shrink-0 flex-col gap-2 self-start rounded-[14px] p-2", items.length ? c.well : "bg-sunken")}>
+                <header className="flex h-8 items-center gap-2 px-1">
+                  <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-full pr-2.25 pl-1.75 text-xs font-semibold", c.pill)}>
+                    <Icon className="size-3.25" aria-hidden />
+                    {c.label}
+                  </span>
+                  <span className="font-mono text-[11px] text-fg-muted">{items.length}</span>
+                </header>
+                {items.map(({ g, draft: d }) => (
+                  <BoardCard key={g.id} g={d ? { ...g, projectIds: draft?.projects ?? [] } : g} draft={d} onOpen={d || g.id === "new" ? undefined : () => onOpen({ kind: "goal", id: g.id })} />
+                ))}
+                <button type="button" onClick={onNew} className="flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-xs text-fg-muted hover:bg-black/4 hover:text-fg dark:hover:bg-white/5">
+                  <Plus className="size-3.5" aria-hidden />
+                  Describe a goal
+                </button>
+              </section>
+            )
+          })}
+          {!showEmpty && hidden.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowEmpty(true)}
+              title={`Show empty columns: ${hidden.map((h) => h.label).join(", ")}`}
+              aria-label={`Show ${hidden.length} empty columns`}
+              className="flex w-11 shrink-0 flex-col items-center gap-1.5 self-start rounded-[14px] bg-sunken py-2.5 text-fg-muted hover:text-fg"
+            >
+              <EyeOff className="size-3.5" aria-hidden />
+              <span className="h-px w-5 bg-line" />
+              {hidden.map((h) => {
+                const I = h.icon
+                return (
+                  <span key={h.health} className="flex flex-col items-center gap-0.5 py-1">
+                    <I className={cn("size-3.75", h.pill.split(" ").find((x) => x.startsWith("text-")))} aria-hidden />
+                    <span className="font-mono text-[11px]">0</span>
+                  </span>
+                )
+              })}
+            </button>
+          )}
+          {showEmpty && hidden.length > 0 && (
+            <button type="button" onClick={() => setShowEmpty(false)} className="h-8 shrink-0 self-start rounded-full px-3 text-xs text-fg-muted hover:text-fg">
+              Hide empty
+            </button>
+          )}
+        </div>
+      )}
     </>
   )
 }

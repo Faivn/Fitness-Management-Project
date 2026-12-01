@@ -502,6 +502,8 @@ Behaviour is **[Agreed]** (CORE_USER_FLOW conventions and accepted decision 10).
 - **Rail:** 64 px, icons only, with New chat, Pinned, Goals, Projects, Tasks, Recent, Team, Settings and the owner's avatar.
 - **Mobile:** the full sidebar opens as a 300 px drawer over a scrim.
 - **Ownership:** the account owner keeps their profile avatar, in the account area only. Owners and assignees on projects and tasks use the `Assignee` chip: a plain person icon and a name, "You" for the owner, and a dashed "Unassigned" when nobody has it. There are no avatars in task lists.
+- **Goals board (Kanban):** Goals open as a board by default, with a Board / List switch. Columns follow goal health (Draft, On track, At risk, Behind, Achieved), each with a coloured status pill, a count and a faint tinted column. Empty columns collapse into one slim "hidden columns" strip, which expands when clicked. Cards lead with the target, then progress, deadline, project count and owner. Draft cards are dashed and link back to the conversation that drafted them. Each column ends with "+ Describe a goal", which opens a new chat. References: ClickUp, Linear, Notion, Asana and Jira board views on Mobbin.
+- **New chat sidebar:** on the New chat screen, the sidebar uses `surface-base` so it blends with the page and the pixel ombré. Everywhere else it uses `surface-canvas`.
 - **Pencil components:** `Sidebar`, `Sidebar Rail`, `Nav/Item`, `Nav/New Chat`, `Nav/Conversation`, `Nav/Conversation Menu`, `Nav/Rail Item` and `Assignee`.
 
 ---

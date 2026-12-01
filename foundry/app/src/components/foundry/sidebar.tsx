@@ -218,7 +218,7 @@ export function Sidebar(p: SidebarProps) {
   return (
     <aside
       aria-label="Navigation"
-      className={cn("flex w-62 shrink-0 flex-col border-r border-line-subtle bg-canvas", p.overlay && "fixed inset-y-0 left-0 z-40 shadow-xl")}
+      className={cn("flex w-62 shrink-0 flex-col border-r border-line-subtle", p.view.type === "new" && !p.overlay ? "bg-base" : "bg-canvas", p.overlay && "fixed inset-y-0 left-0 z-40 shadow-xl")}
     >
       <div className="flex h-15 shrink-0 items-center justify-between pr-2.5 pl-4">
         <Brand />
@@ -322,7 +322,7 @@ function RailItem({ icon: I, label, active, onClick }: { icon: Icon; label: stri
 export function Rail({ view, onExpand, onNewChat, onNavigate, seed }: { view: View; onExpand: () => void; onNewChat: () => void; onNavigate: (s: Section) => void; seed: string }) {
   const s = view.type === "section" ? view.section : null
   return (
-    <aside aria-label="Navigation" className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line-subtle bg-canvas pb-3.5">
+    <aside aria-label="Navigation" className={cn("flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line-subtle pb-3.5", view.type === "new" ? "bg-base" : "bg-canvas")}>
       <div className="flex h-15 shrink-0 items-center">
         <RailItem icon={PanelLeftOpen} label="Expand navigation" onClick={onExpand} />
       </div>
