@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   CalendarDays,
   Check,
   CircleAlert,
@@ -14,7 +15,6 @@ import {
   CircleDashed,
   Folder,
   FolderKanban,
-  ListChecks,
   Plus,
   Target,
   UserRound,
@@ -44,7 +44,17 @@ type Open = (d: Detail) => void
 
 /* ---------- Atoms ---------- */
 
-/** Owner or assignee: a plain person icon and a name. Avatars stay in the account area. */
+const PERSON_TONES = ["bg-chart-3", "bg-chart-2", "bg-chart-4", "bg-chart-5", "bg-chart-1"]
+/** A stable colour per person, so different people are easy to tell apart. The owner ("You") is always violet. */
+export function personTone(who: Who) {
+  if (who.kind === "you") return "bg-action"
+  if (who.kind === "unassigned") return ""
+  let h = 0
+  for (const ch of who.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return PERSON_TONES[h % PERSON_TONES.length]
+}
+
+/** Owner or assignee: a coloured person icon and a name. Profile avatars stay in the account area. */
 export function Assignee({ who }: { who: Who }) {
   if (who.kind === "unassigned")
     return (
@@ -56,9 +66,9 @@ export function Assignee({ who }: { who: Who }) {
       </span>
     )
   return (
-    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-sunken pr-2.5 pl-1 text-xs font-medium text-fg-secondary">
-      <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-raised">
-        <UserRound className="size-3" aria-hidden />
+    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-full bg-sunken pr-2.5 pl-0.75 text-xs font-medium text-fg-secondary">
+      <span className={cn("inline-flex size-4.75 shrink-0 items-center justify-center rounded-full", personTone(who))}>
+        <UserRound className="size-3 text-white" aria-hidden />
       </span>
       <span className="truncate">{who.kind === "you" ? "You" : who.name}</span>
     </span>
@@ -71,6 +81,15 @@ const PILL: Record<string, string> = {
   critical: "bg-critical-bg text-critical",
   neutral: "bg-sunken text-fg-secondary",
   draft: "border-[1.5px] border-dashed border-draft-border bg-draft text-draft-fg",
+  done: "bg-status-done text-white",
+  progress: "bg-status-progress text-[#0b0e14]",
+  todo: "border border-line bg-raised text-fg-secondary",
+  overdue: "bg-critical-solid text-white",
+}
+
+/** Task status as a solid, high-contrast pill (GitHub-style): done green, in progress amber, to do neutral. */
+export function StatusPill({ status }: { status: Task["status"] }) {
+  return <Pill tone={status === "Done" ? "done" : status === "In progress" ? "progress" : "todo"}>{status}</Pill>
 }
 
 export function Pill({ tone = "neutral", children }: { tone?: keyof typeof PILL; children: ReactNode }) {
@@ -125,6 +144,29 @@ function Crumbs({ items, onOpen }: { items: { label: string; to?: () => void }[]
   )
 }
 
+export interface Trail {
+  /** The list the journey started from (Goals, Projects or Tasks). */
+  rootLabel: string
+  onRoot: () => void
+  /** Retrace one step, when this page was opened from another detail page. */
+  onBack?: () => void
+}
+
+/** Detail header: an optional back arrow, then "Root › Current". No extra lineage crumbs. */
+function DetailHeader({ trail, current, code }: { trail: Trail; current: string; code?: string }) {
+  return (
+    <ViewHeader>
+      {trail.onBack && (
+        <Button variant="ghost" size="icon-sm" className="-ml-2" onClick={trail.onBack} aria-label="Back">
+          <ArrowLeft />
+        </Button>
+      )}
+      <Crumbs items={[{ label: trail.rootLabel, to: trail.onRoot }, { label: current }]} />
+      {code && <span className="ml-auto font-mono text-xs text-fg-muted">{code}</span>}
+    </ViewHeader>
+  )
+}
+
 function Title({ children, count }: { children: ReactNode; count?: number }) {
   return (
     <h1 className="flex items-center gap-2 text-[15px] font-semibold text-fg">
@@ -147,7 +189,12 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
           className={cn("flex h-7 items-center gap-1.5 rounded-full px-3 text-[13px] text-fg-muted transition-colors hover:text-fg", value === o.id && "bg-raised font-medium text-fg shadow-xs")}
         >
           {o.label}
-          {o.count !== undefined && <span className={cn("font-mono text-[11px] font-normal", o.tone === "critical" ? "text-critical" : "text-fg-muted")}>{o.count}</span>}
+          {o.count !== undefined &&
+            (o.tone === "critical" && o.count > 0 ? (
+              <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-critical-solid px-1 font-mono text-[11px] font-medium text-white">{o.count}</span>
+            ) : (
+              <span className="font-mono text-[11px] font-normal text-fg-muted">{o.count}</span>
+            ))}
         </button>
       ))}
     </div>
@@ -404,27 +451,20 @@ function TaskLine({ t, onOpen, indent }: { t: Task; onOpen: Open; indent?: boole
     >
       {done ? <CircleCheck className="size-4 shrink-0 text-success-solid" aria-hidden /> : <Circle className="size-4 shrink-0 text-fg-muted" aria-hidden />}
       <span className={cn("min-w-0 flex-1 truncate text-[13px] text-fg", done && "text-fg-muted line-through")}>{t.title}</span>
-      {checks && (
-        <span className="flex items-center gap-1 font-mono text-[11px] text-fg-muted">
-          <ListChecks className="size-3.25" aria-hidden />
-          {checks}
-        </span>
-      )}
+      {checks && <span className="font-mono text-[11px] text-fg-muted">{checks}</span>}
       <Assignee who={t.assignee} />
       <span className={cn("w-20 text-right text-xs", t.bucket === "Overdue" ? "font-medium text-critical" : "text-fg-muted")}>{t.due}</span>
     </button>
   )
 }
 
-export function GoalDetailView({ id, onOpen, onBack }: { id: string; onOpen: Open; onBack: () => void }) {
+export function GoalDetailView({ id, onOpen, trail }: { id: string; onOpen: Open; trail: Trail }) {
   const g = goalOf(id) ?? GOALS[0]
   const projects = g.projectIds.map((p) => projectOf(p)!).filter(Boolean)
   const [open, setOpen] = useState<string | null>(projects[0]?.id ?? null)
   return (
     <>
-      <ViewHeader>
-        <Crumbs items={[{ label: "Goals", to: onBack }, { label: g.title }]} />
-      </ViewHeader>
+      <DetailHeader trail={trail} current={g.title} />
       <Body>
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
@@ -622,17 +662,14 @@ function TaskTable({ tasks, onOpen, groups, showProject = true }: { tasks: Task[
             </span>
           </span>
           <span>
-            <Pill tone={done ? "success" : "neutral"}>{t.status}</Pill>
+            <StatusPill status={t.status} />
           </span>
           <span className="text-[13px] text-fg-secondary">{t.priority}</span>
           <span className="min-w-0">
             <Assignee who={t.assignee} />
           </span>
           <span className={cn("text-[13px]", t.bucket === "Overdue" ? "font-medium text-critical" : "text-fg-secondary")}>{t.bucket === "Overdue" ? "2 days late" : t.due}</span>
-          <span className="flex items-center gap-1 font-mono text-xs text-fg-muted">
-            {checks !== "—" && <ListChecks className="size-3.25" aria-hidden />}
-            {checks}
-          </span>
+          <span className="font-mono text-xs text-fg-muted">{checks}</span>
         </button>
       )
     })
@@ -665,21 +702,18 @@ function TaskTable({ tasks, onOpen, groups, showProject = true }: { tasks: Task[
   )
 }
 
-export function ProjectDetailView({ id, onOpen, onBack }: { id: string; onOpen: Open; onBack: () => void }) {
+export function ProjectDetailView({ id, onOpen, trail }: { id: string; onOpen: Open; trail: Trail }) {
   const p = projectOf(id) ?? PROJECTS[0]
   const g = goalOf(p.goalId)!
   const prog = progressOf(p)
   const tasks = p.taskIds.map((t) => taskOf(t)).filter((t): t is Task => !!t)
   return (
     <>
-      <ViewHeader>
-        <Crumbs items={[{ label: "Projects", to: onBack }, { label: g.title, to: () => onOpen({ kind: "goal", id: g.id }) }, { label: p.name }]} />
-        <span className="ml-auto font-mono text-xs text-fg-muted">{p.code}</span>
-      </ViewHeader>
+      <DetailHeader trail={trail} current={p.name} code={p.code} />
       <Body>
         <div className="space-y-2">
           <div className="flex gap-1.5">
-            <Pill>{p.status}</Pill>
+            <Pill tone={p.status === "In progress" ? "progress" : p.status === "Done" ? "done" : "todo"}>{p.status}</Pill>
             <Pill>{p.priority} priority</Pill>
           </div>
           <h2 className="font-heading text-3xl font-semibold tracking-[-0.015em] text-fg">{p.name}</h2>
@@ -771,10 +805,9 @@ export function TasksView({ onOpen }: { onOpen: Open }) {
   )
 }
 
-export function TaskDetailView({ id, onOpen, onBack }: { id: string; onOpen: Open; onBack: () => void }) {
+export function TaskDetailView({ id, onOpen, trail }: { id: string; onOpen: Open; trail: Trail }) {
   const t = taskOf(id) ?? TASKS[0]
   const p = projectOf(t.projectId)!
-  const g = goalOf(p.goalId)!
   const [checks, setChecks] = useState((t.checklist ?? []).map((c) => c.done))
   const late = t.bucket === "Overdue"
   const prop = (label: string, value: ReactNode) => (
@@ -783,26 +816,25 @@ export function TaskDetailView({ id, onOpen, onBack }: { id: string; onOpen: Ope
       <span className="flex min-w-0 items-center gap-2 text-[13px] text-fg">{value}</span>
     </div>
   )
+  const Section = ({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) => (
+    <section className="space-y-3 border-t border-line-subtle pt-6">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
+        {title}
+        {meta && <span className="font-mono text-xs font-normal text-fg-muted">{meta}</span>}
+      </h3>
+      {children}
+    </section>
+  )
   return (
     <>
-      <ViewHeader>
-        <Crumbs items={[{ label: "Tasks", to: onBack }, { label: p.name, to: () => onOpen({ kind: "project", id: p.id }) }, { label: t.title }]} />
-        <span className="ml-auto font-mono text-xs text-fg-muted">{t.code}</span>
-      </ViewHeader>
+      <DetailHeader trail={trail} current={t.title} code={t.code} />
       <Body>
-        <div className="space-y-2">
-          <p className="flex items-center gap-1.5 text-xs text-fg-muted">
-            <Target className="size-3.25" aria-hidden />
-            {g.title}
-            <ChevronRight className="size-3" aria-hidden />
-            <Folder className="size-3.25" aria-hidden />
-            {p.name}
-          </p>
+        <div className="space-y-2.5">
           <h2 className="font-heading text-[28px] font-semibold tracking-[-0.015em] text-fg">{t.title}</h2>
           <div className="flex gap-1.5">
-            {late && <Pill tone="critical">Overdue</Pill>}
-            <Pill tone={t.status === "Done" ? "success" : "neutral"}>{t.status}</Pill>
-            <Pill>{t.priority}</Pill>
+            {late && <Pill tone="overdue">Overdue</Pill>}
+            <StatusPill status={t.status} />
+            <Pill>{t.priority} priority</Pill>
           </div>
         </div>
         <div className="overflow-hidden rounded-xl border border-line-subtle bg-raised">
@@ -817,7 +849,7 @@ export function TaskDetailView({ id, onOpen, onBack }: { id: string; onOpen: Ope
               )}
             </>,
           )}
-          {prop("Status", t.status)}
+          {prop("Status", <StatusPill status={t.status} />)}
           {prop("Due", <span className={cn(late && "font-medium text-critical")}>{t.due}</span>)}
           {prop("Priority", t.priority)}
           {prop(
@@ -829,42 +861,39 @@ export function TaskDetailView({ id, onOpen, onBack }: { id: string; onOpen: Ope
           )}
         </div>
         {t.description && (
-          <section className="space-y-1.5">
-            <h3 className="text-sm font-semibold text-fg">Description</h3>
+          <Section title="Description">
             <p className="text-sm leading-relaxed text-fg-secondary">{t.description}</p>
-          </section>
+          </Section>
         )}
         {t.checklist && (
-          <section className="space-y-1.5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-fg">
-              Checklist
-              <span className="font-mono text-xs font-normal text-fg-muted">
-                {checks.filter(Boolean).length} of {checks.length}
-              </span>
-            </h3>
-            <ul>
+          <Section title="Checklist" meta={`${checks.filter(Boolean).length}/${checks.length}`}>
+            <ul className="overflow-hidden rounded-xl border border-line-subtle">
               {t.checklist.map((c, i) => (
-                <li key={c.text}>
-                  <label className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm">
+                <li key={c.text} className="border-b border-line-subtle last:border-b-0">
+                  <label className="grid min-h-11 cursor-pointer grid-cols-[18px_minmax(0,1fr)] items-center gap-3 px-4 text-sm hover:bg-sunken/60">
                     <input type="checkbox" className="peer sr-only" checked={checks[i]} onChange={() => setChecks((v) => v.map((x, j) => (j === i ? !x : x)))} />
-                    <span className={cn("inline-flex size-4 items-center justify-center rounded-xs border border-line-strong peer-focus-visible:ring-2 peer-focus-visible:ring-ring", checks[i] && "border-success-solid bg-success-solid")}>
-                      {checks[i] && <Check className="size-3 text-white" />}
+                    <span
+                      className={cn(
+                        "inline-flex size-4.5 items-center justify-center rounded-[5px] border border-line-strong peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                        checks[i] && "border-status-done bg-status-done",
+                      )}
+                    >
+                      {checks[i] && <Check className="size-3 text-white" strokeWidth={3} />}
                     </span>
                     <span className={cn("text-fg", checks[i] && "text-fg-muted line-through")}>{c.text}</span>
                   </label>
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
         )}
         {t.activity && (
-          <section className="space-y-1.5">
-            <h3 className="text-sm font-semibold text-fg">Activity</h3>
+          <Section title="Activity">
             <ul>
               {t.activity.map((a) => (
-                <li key={a.text} className="flex items-center gap-3 py-1 text-[13px]">
-                  <span className="w-13 shrink-0 font-mono text-xs text-fg-muted">{a.when}</span>
-                  {a.draft && <CircleDashed className="size-3.25 text-draft-fg" aria-hidden />}
+                <li key={a.text} className="flex items-center gap-4 border-b border-line-subtle py-3.5 text-[13px] last:border-b-0">
+                  <span className="w-14 shrink-0 font-mono text-xs text-fg-muted">{a.when}</span>
+                  {a.draft && <CircleDashed className="size-3.5 shrink-0 text-draft-fg" aria-hidden />}
                   <span className="text-fg-secondary">
                     {a.text}
                     {a.draft && " · in draft"}
@@ -872,7 +901,7 @@ export function TaskDetailView({ id, onOpen, onBack }: { id: string; onOpen: Ope
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
         )}
       </Body>
     </>

@@ -54,6 +54,8 @@
   --success-fg: #006e31;
   --success-bg: #f6fcf7;
   --success-solid: #008843;
+  --status-done: #1a7f37;
+  --status-progress: #e8a400;
 
   --chart-1: #8e77ff;
   --chart-2: #f66eb0;
@@ -126,6 +128,8 @@
   --success-fg: #aae0bc;
   --success-bg: #0d2818;
   --success-solid: #2ca564;
+  --status-done: #238636;
+  --status-progress: #d29922;
 
   --chart-1: #ab9fff;
   --chart-2: #ff90c5;
@@ -183,6 +187,9 @@
   --color-success-solid: var(--success-solid);
   --color-critical: var(--critical-fg);
   --color-critical-bg: var(--critical-bg);
+  --color-critical-solid: var(--critical-solid);
+  --color-status-done: var(--status-done);
+  --color-status-progress: var(--status-progress);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);

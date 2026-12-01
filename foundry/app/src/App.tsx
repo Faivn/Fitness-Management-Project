@@ -88,6 +88,7 @@ export default function App() {
   const initialStage = stageFromHash()
   const [view, setView] = useState<View>(initialStage === "welcome" ? { type: "new" } : { type: "chat", id: PLAN_ID })
   const [detail, setDetail] = useState<Detail>(null)
+  const [trail, setTrail] = useState<Detail[]>([])
   const [conversations, setConversations] = useState<Conversation[]>(() =>
     initialStage === "welcome" ? INITIAL_CONVERSATIONS : [planConversation("Launch plan", 10), ...INITIAL_CONVERSATIONS],
   )
@@ -136,13 +137,26 @@ export default function App() {
   const go = (v: View) => {
     setView(v)
     setDetail(null)
+    setTrail([])
     closeOverlays()
   }
+  /** Open a detail page in place: stay in the current section and remember the step, so Back retraces it. */
   const open = (d: Detail) => {
-    if (!d) return setDetail(null)
-    const section: Section = d.kind === "goal" ? "goals" : d.kind === "project" ? "projects" : "tasks"
-    if (view.type !== "section" || view.section !== section) setView({ type: "section", section })
+    if (!d) {
+      setDetail(null)
+      setTrail([])
+      return
+    }
+    if (view.type !== "section") {
+      setView({ type: "section", section: d.kind === "goal" ? "goals" : d.kind === "project" ? "projects" : "tasks" })
+      setTrail([])
+    } else if (detail) setTrail((t) => [...t, detail])
     setDetail(d)
+  }
+  const stepBack = () => {
+    const prev = trail[trail.length - 1] ?? null
+    setTrail((t) => t.slice(0, -1))
+    setDetail(prev)
   }
   const pin = (id: string, pinned: boolean) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, pinned } : c)))
   const rename = (id: string, title: string) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c)))
@@ -373,15 +387,23 @@ export default function App() {
       </div>
     )
   } else if (workspaceView && view.type === "section") {
-    const back = () => setDetail(null)
+    const sectionLabel = { goals: "Goals", projects: "Projects", tasks: "Tasks", team: "Team", settings: "Settings" }[view.section]
+    const pageTrail = {
+      rootLabel: sectionLabel,
+      onRoot: () => {
+        setDetail(null)
+        setTrail([])
+      },
+      onBack: trail.length ? stepBack : undefined,
+    }
     main = (
       <div className="flex min-h-0 flex-1 flex-col">
         {detail?.kind === "goal" ? (
-          <GoalDetailView id={detail.id} onOpen={open} onBack={back} />
+          <GoalDetailView id={detail.id} onOpen={open} trail={pageTrail} />
         ) : detail?.kind === "project" ? (
-          <ProjectDetailView id={detail.id} onOpen={open} onBack={back} />
+          <ProjectDetailView id={detail.id} onOpen={open} trail={pageTrail} />
         ) : detail?.kind === "task" ? (
-          <TaskDetailView id={detail.id} onOpen={open} onBack={back} />
+          <TaskDetailView id={detail.id} onOpen={open} trail={pageTrail} />
         ) : view.section === "goals" ? (
           <GoalsView draft={draftPlan} approved={approvedGoal} onOpen={open} onNew={() => go({ type: "new" })} />
         ) : view.section === "projects" ? (
