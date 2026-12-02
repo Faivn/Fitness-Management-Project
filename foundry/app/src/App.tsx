@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react"
 import { useSessionSeed } from "@/components/foundry/avatar"
 import { AgentMessage, Composer, FounderMessage, Thinking } from "@/components/foundry/chat"
 import { DraftBadge, GoalPanel, PlanPanel, UnderstandingPanel } from "@/components/foundry/plan"
+import { PixelField } from "@/components/foundry/pixel-field"
 import { QuestionCard } from "@/components/foundry/question-card"
 import { ContextPanel, TopBar } from "@/components/foundry/shell"
 import { Rail, Sidebar, type View } from "@/components/foundry/sidebar"
@@ -109,6 +110,15 @@ export default function App() {
       return false
     }
   })
+  /** The navigation appears once the founder has set (approved) their first goal. */
+  const [onboarded, setOnboarded] = useState(() => {
+    if (initialStage === "approved") return true
+    try {
+      return localStorage.getItem("foundry-onboarded") === "1"
+    } catch {
+      return false
+    }
+  })
   const { seed, reroll } = useSessionSeed()
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -173,6 +183,31 @@ export default function App() {
     setStage(next)
     history.replaceState(null, "", `#/${next}`)
     window.setTimeout(() => setThinking(false), 900)
+  }
+
+  useEffect(() => {
+    if (stage !== "approved" || thinking || onboarded) return
+    setOnboarded(true)
+    try {
+      localStorage.setItem("foundry-onboarded", "1")
+    } catch {
+      /* per-viewer convenience only */
+    }
+  }, [stage, thinking, onboarded])
+
+  const replayFirstRun = () => {
+    try {
+      localStorage.removeItem("foundry-onboarded")
+    } catch {
+      /* ignore */
+    }
+    setOnboarded(false)
+    setStage("welcome")
+    setAnswers({})
+    setQIndex(0)
+    setConversations(INITIAL_CONVERSATIONS)
+    history.replaceState(null, "", window.location.pathname)
+    go({ type: "new" })
   }
 
   useEffect(() => {
@@ -369,8 +404,9 @@ export default function App() {
 
   if (view.type === "new") {
     main = (
-      <div className="foundry-pixels flex flex-1 items-center justify-center px-8 pb-16">
-        <div className="flex w-full max-w-[660px] flex-col items-center">
+      <div className="relative flex flex-1 items-center justify-center px-8 pb-16">
+        {!onboarded && <PixelField />}
+        <div className="relative z-10 flex w-full max-w-[660px] flex-col items-center">
           <h1 className="font-heading text-[28px] font-medium tracking-[-0.02em] text-fg">
             {greeting()}, {USER.first}
           </h1>
@@ -416,7 +452,7 @@ export default function App() {
           </PageView>
         ) : (
           <PageView title="Settings">
-            <SettingsPanel dark={dark} onToggleTheme={() => setDark((d) => !d)} />
+            <SettingsPanel dark={dark} onToggleTheme={() => setDark((d) => !d)} onReplay={replayFirstRun} />
           </PageView>
         )}
       </div>
@@ -430,7 +466,7 @@ export default function App() {
   } else {
     main = (
       <div className="flex min-h-0 flex-1 flex-col">
-        <TopBar showMenu={!tablet} onOpenNav={() => setNavOverlay(true)}>
+        <TopBar showMenu={!tablet && onboarded} showBrand={!onboarded} onOpenNav={() => setNavOverlay(true)}>
           <h1 className="truncate text-sm font-medium text-fg">{title}</h1>
         </TopBar>
         {conversationColumn()}
@@ -506,8 +542,8 @@ export default function App() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-base">
-      {tablet && (wide && navExpanded ? <Sidebar {...sidebarProps} onCollapse={() => setNavExpanded(false)} /> : <Rail view={view} seed={seed} onExpand={() => (wide ? setNavExpanded(true) : setNavOverlay(true))} onNewChat={sidebarProps.onNewChat} onNavigate={sidebarProps.onNavigate} />)}
-      {navOverlay && (
+      {onboarded && tablet && (wide && navExpanded ? <Sidebar {...sidebarProps} onCollapse={() => setNavExpanded(false)} /> : <Rail view={view} seed={seed} onExpand={() => (wide ? setNavExpanded(true) : setNavOverlay(true))} onNewChat={sidebarProps.onNewChat} onNavigate={sidebarProps.onNavigate} />)}
+      {onboarded && navOverlay && (
         <>
           <div className="fixed inset-0 z-30 bg-black/30" onClick={() => setNavOverlay(false)} aria-hidden />
           <Sidebar {...sidebarProps} overlay onCollapse={() => setNavOverlay(false)} />
@@ -515,7 +551,11 @@ export default function App() {
       )}
 
       <main className="relative flex min-w-0 flex-1 flex-col">
-        {view.type === "new" && !tablet && <TopBar showMenu onOpenNav={() => setNavOverlay(true)} />}
+        {view.type === "new" && (!tablet || !onboarded) && (
+          <div className="absolute inset-x-0 top-0 z-10">
+            <TopBar showMenu={onboarded} showBrand onOpenNav={() => setNavOverlay(true)} />
+          </div>
+        )}
         {workspaceView && !tablet && <TopBar showMenu onOpenNav={() => setNavOverlay(true)} />}
         {main}
         {!roomy && side && (

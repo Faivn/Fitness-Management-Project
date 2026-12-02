@@ -111,7 +111,7 @@ export function TeamPanel({ seed }: { seed: string }) {
   )
 }
 
-export function SettingsPanel({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
+export function SettingsPanel({ dark, onToggleTheme, onReplay }: { dark: boolean; onToggleTheme: () => void; onReplay?: () => void }) {
   return (
     <>
       {SETTINGS.map((g) => (
@@ -133,6 +133,17 @@ export function SettingsPanel({ dark, onToggleTheme }: { dark: boolean; onToggle
           </ul>
         </section>
       ))}
+      {onReplay && (
+        <section>
+          <Heading title="Prototype" />
+          <div className="flex items-center justify-between gap-3 border-t border-line-subtle py-2.5 text-sm">
+            <span className="text-fg">First-run experience</span>
+            <button type="button" onClick={onReplay} className="rounded-full bg-sunken px-2.5 py-1 text-xs text-fg-secondary hover:text-fg">
+              Replay
+            </button>
+          </div>
+        </section>
+      )}
     </>
   )
 }

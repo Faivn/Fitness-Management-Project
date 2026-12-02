@@ -34,17 +34,15 @@ export function Brand() {
   )
 }
 
-export function TopBar({ children, onOpenNav, showMenu }: { children?: ReactNode; onOpenNav: () => void; showMenu: boolean }) {
+export function TopBar({ children, onOpenNav, showMenu, showBrand }: { children?: ReactNode; onOpenNav: () => void; showMenu: boolean; showBrand?: boolean }) {
   return (
-    <header className="flex h-15 shrink-0 items-center gap-3 px-6">
+    <header className="relative z-10 flex h-15 shrink-0 items-center gap-3 px-6">
       {showMenu && (
-        <>
-          <Button variant="ghost" size="icon" onClick={onOpenNav} aria-label="Open navigation">
-            <Menu />
-          </Button>
-          <Brand />
-        </>
+        <Button variant="ghost" size="icon" onClick={onOpenNav} aria-label="Open navigation">
+          <Menu />
+        </Button>
       )}
+      {(showMenu || showBrand) && <Brand />}
       {children}
     </header>
   )
