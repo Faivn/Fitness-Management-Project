@@ -122,10 +122,10 @@ Additional dark-theme values (not on a ramp):
 | `warning-bg` | `#fff9eb` | `#322405` |
 | `warning-border` | `#ffe399` | `#715200` |
 | `warning-solid` | `#ecb000` | `#fbc024` |
-| `critical-fg` | `#a90007` | `#ffb8ac` |
+| `critical-fg` | `#d1242f` | `#ff6b61` |
 | `critical-bg` | `#fff7f6` | `#3c1713` |
 | `critical-border` | `#ffd7cf` | `#830001` |
-| `critical-solid` | `#cd1819` | `#e95145` |
+| `critical-solid` | `#cd1819` | `#f85149` |
 | `info-fg` | `#00688e` | `#93e0ff` |
 | `info-bg` | `#f1faff` | `#0b2833` |
 | `info-border` | `#bcedff` | `#00506d` |

@@ -49,7 +49,7 @@
   --warning-bg: #fff9eb;
   --warning-border: #ffe399;
   --critical-solid: #cd1819;
-  --critical-fg: #a90007;
+  --critical-fg: #d1242f;
   --critical-bg: #fff7f6;
   --success-fg: #006e31;
   --success-bg: #f6fcf7;
@@ -122,8 +122,8 @@
   --warning-fg: #ffd363;
   --warning-bg: #322405;
   --warning-border: #715200;
-  --critical-solid: #e95145;
-  --critical-fg: #ffb8ac;
+  --critical-solid: #f85149;
+  --critical-fg: #ff6b61;
   --critical-bg: #3c1713;
   --success-fg: #aae0bc;
   --success-bg: #0d2818;

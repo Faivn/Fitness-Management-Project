@@ -36,13 +36,19 @@ import {
   type Conversation,
   type Detail,
   type Goal,
+  goalOf,
   INITIAL_CONVERSATIONS,
   PLAN_ID,
+  projectOf,
   type Section,
   SECTION_THREADS,
+  taskOf,
   USER,
   YOU,
 } from "@/lib/workspace"
+
+const detailLabel = (d: Detail) =>
+  !d ? "" : d.kind === "goal" ? (goalOf(d.id)?.title ?? "Goal") : d.kind === "project" ? (projectOf(d.id)?.name ?? "Project") : (taskOf(d.id)?.title ?? "Task")
 
 const ORDER = STAGES.map((s) => s.id)
 const stageFromHash = (): Stage => {
@@ -160,13 +166,14 @@ export default function App() {
     if (view.type !== "section") {
       setView({ type: "section", section: d.kind === "goal" ? "goals" : d.kind === "project" ? "projects" : "tasks" })
       setTrail([])
-    } else if (detail) setTrail((t) => [...t, detail])
+    } else if (detail) {
+      // Revisiting a page already on the path cuts the path back to it, so nothing repeats.
+      const same = (x: Detail) => x?.kind === d.kind && x.id === d.id
+      if (same(detail)) return
+      const at = trail.findIndex(same)
+      setTrail(at >= 0 ? trail.slice(0, at) : [...trail, detail])
+    }
     setDetail(d)
-  }
-  const stepBack = () => {
-    const prev = trail[trail.length - 1] ?? null
-    setTrail((t) => t.slice(0, -1))
-    setDetail(prev)
   }
   const pin = (id: string, pinned: boolean) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, pinned } : c)))
   const rename = (id: string, title: string) => setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c)))
@@ -430,7 +437,14 @@ export default function App() {
         setDetail(null)
         setTrail([])
       },
-      onBack: trail.length ? stepBack : undefined,
+      // Every page visited on the way here, so any of them is one click away.
+      steps: trail.map((d, i) => ({
+        label: detailLabel(d),
+        onClick: () => {
+          setDetail(d)
+          setTrail(trail.slice(0, i))
+        },
+      })),
     }
     main = (
       <div className="flex min-h-0 flex-1 flex-col">
@@ -493,7 +507,7 @@ export default function App() {
       else if (stage === "goal")
         side = (
           <ContextPanel title="Launch plan" badge={<DraftBadge />} width={480} {...overlay}>
-            <GoalPanel answers={answers} />
+            <GoalPanel />
           </ContextPanel>
         )
       else
@@ -514,7 +528,7 @@ export default function App() {
               </div>
             }
           >
-            <PlanPanel answers={answers} />
+            <PlanPanel />
           </ContextPanel>
         )
     } else if (view.type === "chat" && conv?.today) {

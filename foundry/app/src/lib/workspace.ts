@@ -11,6 +11,7 @@ export type Who = { kind: "you" } | { kind: "person"; name: string } | { kind: "
 export const YOU: Who = { kind: "you" }
 export const SAM: Who = { kind: "person", name: "Sam Okafor" }
 export const PRIYA: Who = { kind: "person", name: "Priya Nair" }
+export const TOM: Who = { kind: "person", name: "Tom Beck" }
 export const NOBODY: Who = { kind: "unassigned" }
 
 export interface Goal {
@@ -25,6 +26,14 @@ export interface Goal {
   projectIds: string[]
   projectCountOnly?: number
   owner: Who
+  /** Goal → milestones → projects → tasks. Milestone names are the founder's own. */
+  milestones?: Milestone[]
+}
+
+export interface Milestone {
+  id: string
+  title: string
+  projectIds: string[]
 }
 
 export interface Project {
@@ -55,6 +64,8 @@ export interface Task {
   status: "To do" | "In progress" | "Done"
   priority: "High" | "Medium" | "Low"
   assignee: Who
+  /** Anyone else working on the task alongside the assignee. */
+  also?: Who[]
   due: string
   checklist?: { text: string; done: boolean }[]
   description?: string
@@ -73,6 +84,11 @@ export const GOALS: Goal[] = [
     health: "on-track",
     projectIds: ["pricing", "onboarding", "invites"],
     owner: YOU,
+    milestones: [
+      { id: "m1", title: "Milestone 1", projectIds: ["pricing", "onboarding", "invites"] },
+      { id: "m2", title: "Milestone 2", projectIds: [] },
+      { id: "m3", title: "Milestone 3", projectIds: [] },
+    ],
   },
   {
     id: "visitors",
@@ -177,6 +193,7 @@ export const TASKS: Task[] = [
     status: "In progress",
     priority: "High",
     assignee: YOU,
+    also: [SAM],
     due: "Today",
     checklist: [
       { text: "Plan names", done: true },
@@ -185,9 +202,9 @@ export const TASKS: Task[] = [
       { text: "Trial terms", done: false },
     ],
   },
-  { id: "t-checklist", code: "OPEN-09", title: "Review onboarding checklist with Sam", projectId: "onboarding", bucket: "Today", status: "To do", priority: "Medium", assignee: YOU, due: "Today" },
+  { id: "t-checklist", code: "OPEN-09", title: "Review onboarding checklist with Sam", projectId: "onboarding", bucket: "Today", status: "To do", priority: "Medium", assignee: YOU, also: [SAM], due: "Today" },
   { id: "t-emails", code: "OPEN-10", title: "Draft onboarding emails", projectId: "onboarding", bucket: "Upcoming", status: "To do", priority: "Medium", assignee: PRIYA, due: "Thu 3 Dec" },
-  { id: "t-shortlist", code: "OPEN-11", title: "Shortlist 40 beta founders", projectId: "invites", bucket: "Upcoming", status: "To do", priority: "High", assignee: YOU, due: "Fri 4 Dec" },
+  { id: "t-shortlist", code: "OPEN-11", title: "Shortlist 40 beta founders", projectId: "invites", bucket: "Upcoming", status: "To do", priority: "High", assignee: YOU, also: [PRIYA, TOM], due: "Fri 4 Dec" },
   {
     id: "t-trial",
     code: "OPEN-13",
@@ -204,10 +221,22 @@ export const TASKS: Task[] = [
       { text: "Cancellation email", done: false },
     ],
   },
-  { id: "t-review", code: "OPEN-14", title: "Review the page with Sam", projectId: "pricing", bucket: "Upcoming", status: "To do", priority: "Low", assignee: YOU, due: "This week" },
+  { id: "t-review", code: "OPEN-14", title: "Review the page with Sam", projectId: "pricing", bucket: "Upcoming", status: "To do", priority: "Low", assignee: YOU, also: [SAM], due: "This week" },
   { id: "t-table", code: "OPEN-06", title: "Draft the pricing table copy", projectId: "pricing", bucket: "Done", status: "Done", priority: "High", assignee: YOU, due: "6 Dec" },
   { id: "t-stripe", code: "OPEN-07", title: "Wire Stripe checkout and tax", projectId: "pricing", bucket: "Done", status: "Done", priority: "High", assignee: SAM, due: "10 Dec" },
 ]
+
+/** People a project or task can be assigned to. */
+export const ASSIGNABLE: Who[] = [YOU, SAM, PRIYA, TOM, NOBODY]
+export const whoLabel = (w: Who) => (w.kind === "you" ? "You" : w.kind === "person" ? w.name : "Unassigned")
+export const sameWho = (a: Who, b: Who) => whoLabel(a) === whoLabel(b)
+/** First name only, to keep chips short. */
+export const shortName = (w: Who) => (w.kind === "person" ? w.name.split(" ")[0] : whoLabel(w))
+/** Everyone on a task: the assignee first, then anyone working with them. */
+export const assigneesOf = (t: Task): Who[] => {
+  const all = [t.assignee, ...(t.also ?? [])].filter((w) => w.kind !== "unassigned")
+  return all.length ? all : [NOBODY]
+}
 
 export const TEAM = [
   { name: "Alex Rivera", role: "Founder", load: "5 open", owner: true },

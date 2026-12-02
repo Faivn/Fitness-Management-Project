@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   Calculator,
   CalendarDays,
+  CalendarPlus,
   Circle,
   CircleDashed,
   Clock,
@@ -19,14 +20,14 @@ import {
 import type { ComponentType, ReactNode } from "react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { type Answers, labelFor, PROJECTS, TARGET_LABEL } from "@/lib/flow"
+import { type Answers, labelFor, PROJECTS, TARGET_LABEL, TODAY_LABEL } from "@/lib/flow"
 import { cn } from "@/lib/utils"
 
 type Icon = ComponentType<{ className?: string }>
 
 export function DraftBadge() {
   return (
-    <span className="inline-flex h-5.5 items-center gap-1 rounded-full border-[1.5px] border-dashed border-draft-border bg-draft px-2 text-[11px] font-medium text-draft-fg">
+    <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-sunken px-2 text-[11px] font-medium text-fg-secondary">
       <CircleDashed className="size-3" aria-hidden />
       Draft
     </span>
@@ -64,14 +65,19 @@ function Group({ title, source, children }: { title: string; source: keyof typeo
 
 function Row({ icon: I, label, value, muted }: { icon: Icon; label: string; value?: string; muted?: boolean }) {
   return (
-    <li className="flex items-center gap-3 border-t border-line-subtle py-2.5">
-      <I className="size-4 shrink-0 text-fg-muted" aria-hidden />
+    <li className={cn("flex gap-3 border-t border-line-subtle py-2.5", value === undefined ? "items-center" : "items-start")}>
       {value === undefined ? (
-        <span className={cn("text-sm", muted ? "text-fg-muted" : "text-fg")}>{label}</span>
+        <span className={cn("flex items-center gap-1 text-sm", muted ? "text-fg-muted" : "text-fg")}>
+          <I className="size-4 shrink-0 text-fg-muted" aria-hidden />
+          {label}
+        </span>
       ) : (
         <>
-          <span className="w-24 shrink-0 text-[13px] text-fg-muted">{label}</span>
-          <span className="text-sm leading-snug text-fg">{value}</span>
+          <span className="flex h-5 w-28 shrink-0 items-center gap-1 text-[13px] text-fg-muted">
+            <I className="size-4 shrink-0" aria-hidden />
+            {label}
+          </span>
+          <span className="text-sm leading-5 text-fg">{value}</span>
         </>
       )}
     </li>
@@ -118,94 +124,94 @@ export function UnderstandingPanel({ answers }: { answers: Answers }) {
   )
 }
 
-/** S-04: outcome-first goal draft. */
-export function GoalPanel({ answers }: { answers: Answers }) {
-  const metric = answers.success ?? "paying customers"
+export const GOAL_TITLE = "Launch publicly with paid plans"
+
+/** S-04: the goal draft, kept to the essentials, then the one thing that needs attention. */
+export function GoalPanel() {
   return (
     <>
-      <div className="space-y-5 rounded-xl border-[1.5px] border-dashed border-draft-border bg-draft p-5">
-        <div className="space-y-1">
-          <p className="flex items-end gap-2 font-heading font-semibold text-fg">
-            {answers.target ? (
-              <span className="tabular text-[40px] leading-none tracking-[-0.02em]">{answers.target}</span>
-            ) : (
-              <span className="text-[28px] leading-none text-fg-muted">Target needed</span>
-            )}
-            <span className="pb-0.5 text-xl leading-none">{metric}</span>
-          </p>
-          <p className="flex items-center gap-2 text-sm text-fg-secondary">
-            by {TARGET_LABEL}
-            <span className="font-mono text-xs text-fg-muted">today + 90 days</span>
-          </p>
-        </div>
+      <div className="space-y-4 rounded-xl bg-sunken p-5 dark:bg-raised">
+        <h3 className="flex items-center gap-1 font-heading text-xl leading-tight font-semibold text-fg">
+          <Flag className="size-4.5 shrink-0 text-fg-secondary" aria-hidden />
+          {GOAL_TITLE}
+        </h3>
         <ul>
-          <Row icon={Flag} label="Goal" value="Launch publicly with paid plans" />
           <Row icon={User} label="Owner" value="You" />
           <Row icon={List} label="Scope" value="Billing, self-serve onboarding and a launch campaign, moving from private beta to paid." />
+          <Row icon={CalendarPlus} label="Created" value={TODAY_LABEL} />
+          <Row icon={CalendarDays} label="Deadline" value={TARGET_LABEL} />
         </ul>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
-          <Provenance source="you-said" /> Metric and date
-          <span className="mx-1" />
-          <Provenance source="suggested" /> Wording and scope
-        </p>
       </div>
-      <Alert className="border-warning-border bg-warning-bg">
-        <TriangleAlert className="text-warning" />
-        <AlertTitle className="text-warning">Billing is the tightest piece</AlertTitle>
-        <AlertDescription className="text-fg-secondary">Both engineers are needed for billing and sign-up in weeks 1–6.</AlertDescription>
+      <Alert className="border-critical/30 bg-critical-bg text-critical">
+        <TriangleAlert className="text-critical" />
+        <AlertTitle className="font-semibold text-critical">Billing is the tightest piece</AlertTitle>
+        <AlertDescription className="text-fg">Both engineers are needed for billing and sign-up in weeks 1–6.</AlertDescription>
       </Alert>
     </>
   )
 }
 
-/** S-06: Plan v1 as a plain grouped list inside one draft area. */
-export function PlanPanel({ answers }: { answers: Answers }) {
+/** Plan v1 groups projects under milestones: the first gets the product ready to charge, the second takes it to launch. */
+const MILESTONES = [
+  { title: "Milestone 1", projects: PROJECTS.slice(0, 3) },
+  { title: "Milestone 2", projects: PROJECTS.slice(3) },
+]
+
+/** S-06: Plan v1, milestone → project → task. */
+export function PlanPanel() {
   return (
     <>
-      <p className="flex items-end gap-2">
-        <span className="font-heading text-[22px] font-semibold text-fg">
-          {answers.target ? `${answers.target} ` : ""}
-          {answers.success ?? "paying customers"}
-        </span>
-        <span className="pb-1 text-[13px] text-fg-muted">by {TARGET_LABEL}</span>
-      </p>
-      <div className="rounded-xl border-[1.5px] border-dashed border-draft-border bg-draft px-4 pt-1 pb-3">
-        <Accordion defaultValue={[PROJECTS[0].name]}>
-          {PROJECTS.map((p) => (
-            <AccordionItem key={p.name} value={p.name} className="border-line-subtle">
-              <AccordionTrigger className="items-center gap-3 py-3 hover:no-underline">
-                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-sunken">
-                  <Folder className={cn("size-3.5", p.color)} aria-hidden />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-semibold text-fg">{p.name}</span>
-                  <span className="text-xs font-normal text-fg-muted">{p.window}</span>
-                </span>
-                <span className="font-mono text-xs text-fg-muted">{p.tasks.length + p.more}</span>
-              </AccordionTrigger>
-              <AccordionContent className="pl-9">
-                <ul>
-                  {p.tasks.map((t) => (
-                    <li key={t.title} className="flex items-center gap-2.5 border-t border-line-subtle py-2">
-                      <Circle className="size-4 shrink-0 text-fg-muted" aria-hidden />
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-[13px] font-medium text-fg">{t.title}</span>
-                        <span className="text-xs text-fg-muted">Unassigned · No date</span>
-                      </span>
-                      <span className="text-xs text-fg-muted">{t.priority}</span>
-                    </li>
-                  ))}
-                  <li className="border-t border-line-subtle pt-2">
-                    <button type="button" className="text-[13px] text-link hover:underline">
-                      {p.more} more
-                    </button>
-                  </li>
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
+      <h3 className="flex items-center gap-1 font-heading text-xl leading-tight font-semibold text-fg">
+        <Flag className="size-4.5 shrink-0 text-fg-secondary" aria-hidden />
+        {GOAL_TITLE}
+      </h3>
+      {MILESTONES.map((m) => (
+        <section key={m.title} className="space-y-2">
+          <div className="flex items-center gap-2">
+            <h4 className="text-sm font-semibold text-fg">{m.title}</h4>
+            <span className="text-xs text-fg-muted">
+              {m.projects.length} projects · {m.projects.reduce((n, p) => n + p.tasks.length + p.more, 0)} tasks
+            </span>
+          </div>
+          <div className="rounded-xl bg-sunken px-4 pt-1 pb-3 dark:bg-raised">
+            <Accordion defaultValue={m.title === MILESTONES[0].title ? [PROJECTS[0].name] : []}>
+              {m.projects.map((p) => (
+                <AccordionItem key={p.name} value={p.name} className="border-line-subtle">
+                  <AccordionTrigger className="items-center gap-3 py-3 hover:no-underline">
+                    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-base dark:bg-sunken">
+                      <Folder className={cn("size-3.5", p.color)} aria-hidden />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-sm font-semibold text-fg">{p.name}</span>
+                      <span className="text-xs font-normal text-fg-muted">{p.window}</span>
+                    </span>
+                    <span className="font-mono text-xs text-fg-muted">{p.tasks.length + p.more}</span>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-9">
+                    <ul>
+                      {p.tasks.map((t) => (
+                        <li key={t.title} className="flex items-center gap-2.5 border-t border-line-subtle py-2">
+                          <Circle className="size-4 shrink-0 text-fg-muted" aria-hidden />
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="text-[13px] font-medium text-fg">{t.title}</span>
+                            <span className="text-xs text-fg-muted">Unassigned · No date</span>
+                          </span>
+                          <span className="text-xs text-fg-muted">{t.priority}</span>
+                        </li>
+                      ))}
+                      <li className="border-t border-line-subtle pt-2">
+                        <button type="button" className="text-[13px] text-link hover:underline">
+                          {p.more} more
+                        </button>
+                      </li>
+                    </ul>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+      ))}
     </>
   )
 }
