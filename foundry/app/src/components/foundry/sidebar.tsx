@@ -202,6 +202,7 @@ function ConversationRow({
 export function Sidebar(p: SidebarProps) {
   const navGlide = useGlide<HTMLElement>()
   const footGlide = useGlide<HTMLDivElement>()
+  const topGlide = useGlide<HTMLDivElement>()
   const [openGroups, setOpenGroups] = useState({ pinned: true, workspace: true, recent: true })
   const toggle = (k: keyof typeof openGroups) => setOpenGroups((g) => ({ ...g, [k]: !g[k] }))
   const pinned = p.conversations.filter((c) => c.pinned).sort((a, b) => b.activity - a.activity)
@@ -232,19 +233,17 @@ export function Sidebar(p: SidebarProps) {
         </Button>
       </div>
 
-      <div className="px-3 pt-1 pb-2">
+      <div ref={topGlide.ref} onPointerOver={topGlide.onPointerOver} onPointerLeave={topGlide.onPointerLeave} className="relative px-3 pt-1 pb-2">
+        {topGlide.layer}
         <button
           type="button"
           onClick={p.onNewChat}
-          aria-current={p.view.type === "new" ? "page" : undefined}
-          className={cn(
-            "flex h-9.5 w-full items-center gap-2.5 rounded-full border border-line-subtle bg-raised px-3 text-sm font-medium text-fg shadow-xs transition-colors hover:border-line",
-            p.view.type === "new" && "border-border-focus bg-action-subtle text-action-subtle-fg",
-          )}
+          data-glide
+          className="relative flex h-9 w-full items-center gap-2.5 rounded-full px-2.5 text-left text-sm text-fg-secondary transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <SquarePen className="size-4.25" aria-hidden />
-          <span className="flex-1 text-left">New chat</span>
-          <span className="font-mono text-[11px] font-normal text-fg-muted">⌘K</span>
+          <SquarePen className="size-4.5 shrink-0" aria-hidden />
+          <span className="flex-1 truncate">New chat</span>
+          <span className="font-mono text-[11px] text-fg-muted">⌘K</span>
         </button>
       </div>
 
@@ -336,15 +335,7 @@ export function Rail({ view, onExpand, onNewChat, onNavigate, seed }: { view: Vi
       <div className="flex h-15 shrink-0 items-center">
         <RailItem icon={PanelLeftOpen} label="Expand navigation" onClick={onExpand} />
       </div>
-      <button
-        type="button"
-        onClick={onNewChat}
-        aria-label="New chat"
-        title="New chat"
-        className={cn("inline-flex size-10 items-center justify-center rounded-full border border-line-subtle bg-raised text-fg", view.type === "new" && "border-border-focus bg-action-subtle text-action-subtle-fg")}
-      >
-        <SquarePen className="size-4.5" />
-      </button>
+      <RailItem icon={SquarePen} label="New chat" onClick={onNewChat} />
       <span className="my-1 h-px w-6 bg-line-subtle" />
       <RailItem icon={Target} label="Goals" active={s === "goals"} onClick={() => onNavigate("goals")} />
       <RailItem icon={FolderKanban} label="Projects" active={s === "projects"} onClick={() => onNavigate("projects")} />
