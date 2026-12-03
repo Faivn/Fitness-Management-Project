@@ -1,7 +1,9 @@
-import { ArrowRight, CircleCheck, MessageSquare, PanelRight } from "lucide-react"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { ArrowRight, MessageSquare, PanelRight } from "lucide-react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useSessionSeed } from "@/components/foundry/avatar"
-import { AgentMessage, Composer, FounderMessage, Thinking } from "@/components/foundry/chat"
+import { AgentMessage, Composer, FounderMessage } from "@/components/foundry/chat"
+import { playSound, sendSound } from "@/lib/sound"
+import { LiveReply, resetMotion, StreamingReply, ThinkingTrace, type TraceStep } from "@/components/foundry/motion"
 import { DraftBadge, GoalPanel, PlanPanel, UnderstandingPanel } from "@/components/foundry/plan"
 import { PixelField } from "@/components/foundry/pixel-field"
 import { QuestionCard } from "@/components/foundry/question-card"
@@ -49,6 +51,34 @@ import {
 
 const detailLabel = (d: Detail) =>
   !d ? "" : d.kind === "goal" ? (goalOf(d.id)?.title ?? "Goal") : d.kind === "project" ? (projectOf(d.id)?.name ?? "Project") : (taskOf(d.id)?.title ?? "Task")
+
+/** What Foundry shows while it works on each step of the plan. */
+type TraceStage = "understanding" | "goal" | "plan" | "approved"
+const TRACES: Record<TraceStage, { steps: TraceStep[]; reasoning?: string; active?: string; done: string }> = {
+  understanding: {
+    steps: [{ text: "Reading your request" }, { text: "Picking out the goal, timeframe and team" }, { text: "Listing what's still open", detail: "5 questions" }],
+    done: "Thought for 3 seconds",
+  },
+  goal: {
+    steps: [{ text: "Reading your answers" }, { text: "Checking team capacity", detail: "4 people" }, { text: "Drafting the goal" }],
+    reasoning: "Billing and sign-up both need the two engineers in weeks 1–6. I'll flag that rather than move your date.",
+    done: "Thought for 4 seconds",
+  },
+  plan: {
+    steps: [
+      { text: "Searching your workspace for related work", kind: "search" },
+      { text: "Grouping work into milestones", detail: "2 milestones" },
+      { text: "Drafting projects", detail: "5 projects" },
+      { text: "Breaking projects into tasks", detail: "34 tasks" },
+    ],
+    done: "Thought for 4 seconds",
+  },
+  approved: {
+    steps: [{ text: "Saving the goal" }, { text: "Creating projects and tasks", detail: "39 items" }],
+    active: "Saving",
+    done: "Saved in 2 seconds",
+  },
+}
 
 const ORDER = STAGES.map((s) => s.id)
 const stageFromHash = (): Stage => {
@@ -104,6 +134,9 @@ export default function App() {
   const [prompt, setPrompt] = useState(LAUNCH_PROMPT)
   const [qIndex, setQIndex] = useState(0)
   const [thinking, setThinking] = useState(false)
+  /** The step whose reply should stream; replies loaded any other way show in full. */
+  const [fresh, setFresh] = useState<Stage | null>(null)
+  const safety = useRef(0)
   const [input, setInput] = useState("")
   const [extra, setExtra] = useState<Record<string, string[]>>({})
   const [navExpanded, setNavExpanded] = useState(true)
@@ -141,6 +174,23 @@ export default function App() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
   }, [stage, thinking, extra, qIndex, key])
+
+  /* Keep the newest line in view while a trace or reply grows, unless the founder has scrolled up to read. */
+  const followObserver = useRef<ResizeObserver | null>(null)
+  const follow = useCallback((el: HTMLDivElement | null) => {
+    followObserver.current?.disconnect()
+    if (!el) return
+    const scroller = el.parentElement
+    if (!scroller) return
+    let last = el.offsetHeight
+    followObserver.current = new ResizeObserver(() => {
+      const grew = el.offsetHeight > last
+      const nearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160 + (el.offsetHeight - last)
+      last = el.offsetHeight
+      if (grew && nearBottom) scroller.scrollTop = scroller.scrollHeight
+    })
+    followObserver.current.observe(el)
+  }, [])
 
   const topActivity = () => Math.max(0, ...conversations.map((c) => c.activity)) + 1
   const closeOverlays = () => {
@@ -189,17 +239,24 @@ export default function App() {
     setThinking(true)
     setStage(next)
     history.replaceState(null, "", `#/${next}`)
-    window.setTimeout(() => setThinking(false), 900)
+    setFresh(next)
+    // The thinking trace ends thinking when it settles; this is only a safety net.
+    window.clearTimeout(safety.current)
+    safety.current = window.setTimeout(() => setThinking(false), 9000)
   }
+  const settle = useCallback(() => setThinking(false), [])
 
-  useEffect(() => {
-    if (stage !== "approved" || thinking || onboarded) return
+  const markOnboarded = () => {
     setOnboarded(true)
     try {
       localStorage.setItem("foundry-onboarded", "1")
     } catch {
       /* per-viewer convenience only */
     }
+  }
+  useEffect(() => {
+    if (stage !== "approved" || thinking || onboarded) return
+    markOnboarded()
   }, [stage, thinking, onboarded])
 
   const replayFirstRun = () => {
@@ -208,6 +265,7 @@ export default function App() {
     } catch {
       /* ignore */
     }
+    resetMotion()
     setOnboarded(false)
     setStage("welcome")
     setAnswers({})
@@ -226,6 +284,7 @@ export default function App() {
   const send = () => {
     const text = input.trim()
     if (!text) return
+    playSound(sendSound)
     setInput("")
     if (view.type === "new") {
       setPrompt(text)
@@ -240,6 +299,7 @@ export default function App() {
   }
 
   const answer = (value: string | undefined, target?: string) => {
+    playSound(sendSound)
     const q = QUESTIONS[qIndex]
     const next: Answers = { ...answers, [q.id]: value, ...(target ? { target } : {}) }
     if (qIndex < QUESTIONS.length - 1) {
@@ -268,32 +328,30 @@ export default function App() {
   const followUps = (k: string) =>
     (extra[k] ?? []).flatMap((t, i) => [
       <FounderMessage key={`x${i}`}>{t}</FounderMessage>,
-      <AgentMessage key={`xa${i}`}>
-        <p className="text-fg-secondary">Noted. Acting on chat requests arrives in the next prototype.</p>
-      </AgentMessage>,
+      <StreamingReply key={`xa${i}`} id={`followup-${k}-${i}`} text="Noted. Acting on chat requests arrives in the next prototype." />,
     ])
+
+  /** Each reply: the thinking trace while Foundry works, then the reply streams in under the settled trace. */
+  const step = (k: TraceStage, reply: ReactNode) => (
+    <div key={`r-${k}`} className="flex flex-col gap-2">
+      <ThinkingTrace id={`trace-${k}`} {...TRACES[k]} live={last(k)} onSettled={settle} />
+      {!last(k) && <LiveReply.Provider value={fresh === k}>{reply}</LiveReply.Provider>}
+    </div>
+  )
 
   function planThread(): ReactNode[] {
     const t: ReactNode[] = []
     if (idx >= 1)
       t.push(
         <FounderMessage key="f1">{prompt}</FounderMessage>,
-        last("understanding") ? (
-          <Thinking key="t1" label="Reading your request" />
-        ) : (
-          <AgentMessage key="a1">
-            <p>Got it. I've noted what you told me on the right. A few quick questions next, then I'll draft the plan there.</p>
-          </AgentMessage>
-        ),
+        step("understanding", <StreamingReply id="reply-understanding" text="Got it. I've noted what you told me on the right. A few quick questions next, then I'll draft the plan there." />),
       )
     if (idx >= 3)
       t.push(
         <FounderMessage key="f2">{answersSummary(answers)}</FounderMessage>,
-        last("goal") ? (
-          <Thinking key="t2" label="Drafting the goal" />
-        ) : (
-          <AgentMessage key="a2">
-            <p>I've drafted the goal on the right. One risk: billing is tight for two engineers, so I've flagged it rather than change your goal.</p>
+        step(
+          "goal",
+          <StreamingReply id="reply-goal" text="I've drafted the goal on the right. One risk: billing is tight for two engineers, so I've flagged it rather than change your goal.">
             {stage === "goal" && (
               <div className="flex gap-2">
                 <Button onClick={() => advance("plan")}>
@@ -304,20 +362,19 @@ export default function App() {
                 </Button>
               </div>
             )}
-          </AgentMessage>
+          </StreamingReply>,
         ),
       )
     if (idx >= 4)
       t.push(
         <FounderMessage key="f3">Looks right. Merge support into launch readiness, then break it into tasks.</FounderMessage>,
-        last("plan") ? (
-          <Thinking key="t3" label="Breaking projects into tasks" />
-        ) : (
-          <AgentMessage key="a3">
-            <p>
-              <strong className="font-semibold">Plan v1 is on the right:</strong> 5 projects, 34 tasks. I haven't assigned anyone or set dates, because I don't know them yet.
-            </p>
-            <Accordion className="rounded-xl border border-line-subtle bg-raised px-4">
+        step(
+          "plan",
+          <StreamingReply
+            id="reply-plan"
+            text={[{ text: "Plan v1 is on the right:", strong: true }, { text: "2 milestones, 5 projects and 34 tasks. I haven't assigned anyone or set dates, because I don't know them yet." }]}
+          >
+            <Accordion className="rounded-xl bg-sunken px-4 dark:bg-raised">
               <AccordionItem value="assumptions">
                 <AccordionTrigger className="text-sm font-normal text-fg hover:no-underline">What I assumed, and the biggest risk</AccordionTrigger>
                 <AccordionContent className="space-y-2 text-[13px] text-fg-secondary">
@@ -326,30 +383,22 @@ export default function App() {
                     <li>Project windows are suggestions inside the 90 days, not due dates.</li>
                     <li>Still open: owners for every task, all due dates, and any fixed dates.</li>
                   </ul>
-                  <p className="text-warning">Biggest risk: billing and sign-up both need the two engineers in weeks 1–6.</p>
+                  <p className="text-critical">Biggest risk: billing and sign-up both need the two engineers in weeks 1–6.</p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
-          </AgentMessage>
+          </StreamingReply>,
         ),
       )
     if (idx >= 5)
       t.push(
-        last("approved") ? (
-          <Thinking key="t4" label="Saving to your workspace" />
-        ) : (
-          <AgentMessage key="a4">
-            <div className="space-y-1.5 rounded-xl border border-line-subtle bg-raised p-4">
-              <p className="flex items-center gap-2 font-medium">
-                <CircleCheck className="size-4 text-success-solid" aria-hidden /> Saved to your workspace
-              </p>
-              <p className="text-sm text-fg-secondary">1 goal, 5 projects and 34 tasks. Nobody was assigned or notified.</p>
-              <p className="text-sm text-fg-muted">Still open: owners and due dates for all 34 tasks.</p>
-            </div>
+        step(
+          "approved",
+          <StreamingReply id="reply-approved" text="Saved to your workspace: 1 goal, 5 projects and 34 tasks. Nobody was assigned or notified. Owners and due dates are still open for all 34 tasks.">
             <Button variant="outline" onClick={() => go({ type: "section", section: "goals" })}>
               View in Goals
             </Button>
-          </AgentMessage>
+          </StreamingReply>,
         ),
       )
     return t
@@ -388,7 +437,7 @@ export default function App() {
   const conversationColumn = (narrow?: boolean) => (
     <>
       <div className={narrow ? "flex-1 overflow-y-auto px-6 py-4" : "flex-1 overflow-y-auto px-12 py-4"}>
-        <div key={key} className={narrow ? "flex flex-col gap-6" : "mx-auto flex max-w-[720px] flex-col gap-7"}>
+        <div key={key} ref={follow} className={narrow ? "flex flex-col gap-6" : "mx-auto flex max-w-[720px] flex-col gap-7"}>
           {thread}
           <div ref={endRef} />
         </div>
@@ -409,10 +458,28 @@ export default function App() {
   let side: ReactNode = null
   let sideLabel = ""
 
-  if (view.type === "new") {
+  if (view.type === "new" && !onboarded) {
+    // First visit: the animated pixel landing. Get started opens the workspace and its navigation.
+    const rise = (delay: number) => ({ animation: `foundry-fade-up 600ms cubic-bezier(0.23, 1, 0.32, 1) ${delay}ms both` })
+    main = (
+      <div className="relative flex flex-1 items-center justify-center px-8 pb-24">
+        <PixelField />
+        <div className="relative z-10 flex max-w-[760px] flex-col items-center text-center">
+          <h1 className="font-heading text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-fg sm:text-[56px]" style={rise(150)}>
+            Where founders turn big goals into plans that ship.
+          </h1>
+          <p className="mt-5 max-w-[520px] text-base leading-relaxed text-pretty text-fg-secondary sm:text-lg" style={rise(300)}>
+            Tell Foundry what you're building. It drafts the goal, milestones and tasks with you, and nothing is saved until you approve it.
+          </p>
+          <Button className="mt-9 h-11 px-6 text-[15px]" onClick={markOnboarded} style={rise(450)}>
+            Get started <ArrowRight />
+          </Button>
+        </div>
+      </div>
+    )
+  } else if (view.type === "new") {
     main = (
       <div className="relative flex flex-1 items-center justify-center px-8 pb-16">
-        {!onboarded && <PixelField />}
         <div className="relative z-10 flex w-full max-w-[660px] flex-col items-center">
           <h1 className="font-heading text-[28px] font-medium tracking-[-0.02em] text-fg">
             {greeting()}, {USER.first}

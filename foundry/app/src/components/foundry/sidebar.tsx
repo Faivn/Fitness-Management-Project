@@ -21,6 +21,7 @@ import {
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useGlide } from "./motion"
 import { type Conversation, type Section, USER } from "@/lib/workspace"
 import { GenerativeAvatar } from "./avatar"
 import { Brand } from "./shell"
@@ -49,9 +50,10 @@ function NavItem({ icon: I, label, active, onClick }: { icon: Icon; label: strin
     <button
       type="button"
       onClick={onClick}
+      data-glide
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-9 w-full items-center gap-2.5 rounded-full px-2.5 text-left text-sm text-fg-secondary transition-colors hover:bg-black/4 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5",
+        "relative flex h-9 w-full items-center gap-2.5 rounded-full px-2.5 text-left text-sm text-fg-secondary transition-colors hover:text-fg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         active && "bg-action-subtle font-medium text-action-subtle-fg hover:bg-action-subtle hover:text-action-subtle-fg dark:hover:bg-action-subtle",
       )}
     >
@@ -158,9 +160,10 @@ function ConversationRow({
       <button
         type="button"
         onClick={onOpen}
+        data-glide
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex h-8 w-full items-center rounded-full pr-8 pl-2.5 text-left text-[13px] text-fg-secondary transition-colors hover:bg-black/4 hover:text-fg dark:hover:bg-white/5",
+          "relative flex h-8 w-full items-center rounded-full pr-8 pl-2.5 text-left text-[13px] text-fg-secondary transition-colors hover:text-fg",
           active && "bg-raised font-medium text-fg shadow-xs ring-1 ring-line-subtle hover:bg-raised dark:hover:bg-raised",
           menu && "bg-black/4 dark:bg-white/5",
         )}
@@ -197,6 +200,8 @@ function ConversationRow({
 }
 
 export function Sidebar(p: SidebarProps) {
+  const navGlide = useGlide<HTMLElement>()
+  const footGlide = useGlide<HTMLDivElement>()
   const [openGroups, setOpenGroups] = useState({ pinned: true, workspace: true, recent: true })
   const toggle = (k: keyof typeof openGroups) => setOpenGroups((g) => ({ ...g, [k]: !g[k] }))
   const pinned = p.conversations.filter((c) => c.pinned).sort((a, b) => b.activity - a.activity)
@@ -243,7 +248,8 @@ export function Sidebar(p: SidebarProps) {
         </button>
       </div>
 
-      <nav className="flex-1 space-y-4.5 overflow-y-auto px-3 py-2.5">
+      <nav ref={navGlide.ref} onPointerOver={navGlide.onPointerOver} onPointerLeave={navGlide.onPointerLeave} className="relative flex-1 space-y-4.5 overflow-y-auto px-3 py-2.5">
+        {navGlide.layer}
         {pinned.length > 0 && (
           <section aria-label="Pinned">
             <SectionLabel open={openGroups.pinned} onToggle={() => toggle("pinned")}>
@@ -282,7 +288,8 @@ export function Sidebar(p: SidebarProps) {
         )}
       </nav>
 
-      <div className="space-y-0.5 border-t border-line-subtle px-3 pt-2 pb-3">
+      <div ref={footGlide.ref} onPointerOver={footGlide.onPointerOver} onPointerLeave={footGlide.onPointerLeave} className="relative space-y-0.5 border-t border-line-subtle px-3 pt-2 pb-3">
+        {footGlide.layer}
         <NavItem icon={Users} label="Team" active={activeSection === "team"} onClick={() => p.onNavigate("team")} />
         <NavItem icon={Settings} label="Settings" active={activeSection === "settings"} onClick={() => p.onNavigate("settings")} />
         <div className="mt-1 flex h-12 w-full items-center gap-2.5 rounded-xl px-2">
@@ -308,8 +315,9 @@ function RailItem({ icon: I, label, active, onClick }: { icon: Icon; label: stri
       aria-label={label}
       title={label}
       aria-current={active ? "page" : undefined}
+      data-glide
       className={cn(
-        "inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-black/4 hover:text-fg dark:hover:bg-white/5",
+        "relative inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:text-fg",
         active && "bg-action-subtle text-action-subtle-fg hover:bg-action-subtle hover:text-action-subtle-fg",
       )}
     >
@@ -321,8 +329,10 @@ function RailItem({ icon: I, label, active, onClick }: { icon: Icon; label: stri
 /** Collapsed navigation: icons only. */
 export function Rail({ view, onExpand, onNewChat, onNavigate, seed }: { view: View; onExpand: () => void; onNewChat: () => void; onNavigate: (s: Section) => void; seed: string }) {
   const s = view.type === "section" ? view.section : null
+  const glide = useGlide<HTMLElement>()
   return (
-    <aside aria-label="Navigation" className={cn("flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line-subtle pb-3.5", view.type === "new" ? "bg-base" : "bg-canvas")}>
+    <aside ref={glide.ref} onPointerOver={glide.onPointerOver} onPointerLeave={glide.onPointerLeave} aria-label="Navigation" className={cn("relative flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line-subtle pb-3.5", view.type === "new" ? "bg-base" : "bg-canvas")}>
+      {glide.layer}
       <div className="flex h-15 shrink-0 items-center">
         <RailItem icon={PanelLeftOpen} label="Expand navigation" onClick={onExpand} />
       </div>

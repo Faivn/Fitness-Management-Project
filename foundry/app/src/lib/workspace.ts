@@ -113,7 +113,7 @@ export const PROJECTS: Project[] = [
     goalId: "beta",
     outcome: "Done when a founder can subscribe and pay without help.",
     owner: YOU,
-    contributors: [SAM],
+    contributors: [SAM, PRIYA],
     deadline: "13 Dec",
     window: "6–13 Dec",
     health: "on-track",

@@ -1,6 +1,7 @@
 import { ArrowUp, Check, Layers, Mic, Paperclip, X } from "lucide-react"
 import { type ReactNode, useRef } from "react"
 import { Button } from "@/components/ui/button"
+import { bubbleSound, playSound } from "@/lib/sound"
 import { cn } from "@/lib/utils"
 import { formatTime, useVoice } from "./voice"
 /** The founder's message: a violet bubble, no avatar. */
@@ -14,18 +15,7 @@ export function FounderMessage({ children }: { children: ReactNode }) {
 
 /** The agent's reply: plain editorial text, no avatar or label. */
 export function AgentMessage({ children }: { children: ReactNode }) {
-  return <div className="min-w-0 space-y-3 text-[15px] leading-[1.65] text-fg">{children}</div>
-}
-
-export function Thinking({ label = "Thinking" }: { label?: string }) {
-  return (
-    <div className="flex items-center gap-2.5" role="status" aria-live="polite">
-      <span className="size-2 animate-pulse rounded-full bg-linear-to-br from-agent-from to-agent-to" aria-hidden />
-      <span className="animate-pulse bg-linear-to-r from-agent-from to-agent-to bg-clip-text text-sm font-medium text-transparent">
-        {label}…
-      </span>
-    </div>
-  )
+  return <div className="min-w-0 space-y-3 text-sm leading-relaxed text-fg">{children}</div>
 }
 
 export function ContextChip({ children }: { children: ReactNode }) {
@@ -135,11 +125,17 @@ export function Composer({
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Attach a file">
                 <Paperclip className="text-fg-muted" />
               </Button>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Record a voice message" title="Record a voice message" onClick={voice.start}>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Record a voice message"
+                title="Record a voice message"
+                onClick={() => {
+                  playSound(bubbleSound)
+                  void voice.start()
+                }}
+              >
                 <Mic className="text-fg-muted" />
               </Button>
               <span className="font-mono text-[10px] text-fg-muted">⌘↵</span>
-              <Button type="submit" size="icon-sm" disabled={!canSend} aria-label="Send" className="bg-fg text-panel hover:bg-fg/85">
+              <Button type="submit" size="icon-sm" disabled={!canSend} aria-label="Send" className="bg-fg text-panel hover:bg-fg/85 disabled:opacity-100">
                 <ArrowUp />
               </Button>
             </>

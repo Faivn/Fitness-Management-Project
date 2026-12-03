@@ -14,6 +14,7 @@ import {
   Target,
   UserRound,
   UserRoundPlus,
+  X,
 } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,8 @@ import {
   assigneesOf,
   shortName,
 } from "@/lib/workspace"
+import { AnimatedCrumbs } from "./motion"
+import { doneSound, playSound } from "@/lib/sound"
 
 type Open = (d: Detail) => void
 
@@ -197,24 +200,8 @@ function ViewHeader({ children, className }: { children: ReactNode; className?: 
   return <header className={cn("flex h-15 shrink-0 items-center gap-3 border-b border-line-subtle pr-32 pl-8 lg:pr-8", className)}>{children}</header>
 }
 
-function Crumbs({ items, onOpen }: { items: { label: string; to?: () => void }[]; onOpen?: Open }) {
-  void onOpen
-  return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
-      {items.map((it, i) => (
-        <span key={`${it.label}-${i}`} className={cn("flex min-w-0 items-center gap-1.5", i > 0 && i < items.length - 1 && "max-w-[200px]")}>
-          {i > 0 && <ChevronRight className="size-3.25 shrink-0 text-fg-muted" aria-hidden />}
-          {it.to ? (
-            <button type="button" onClick={it.to} className="truncate text-fg-muted hover:text-fg hover:underline">
-              {it.label}
-            </button>
-          ) : (
-            <span className="truncate font-medium text-fg">{it.label}</span>
-          )}
-        </span>
-      ))}
-    </nav>
-  )
+function Crumbs({ items }: { items: { label: string; to?: () => void }[] }) {
+  return <AnimatedCrumbs items={items} />
 }
 
 export interface Trail {
@@ -465,6 +452,7 @@ export function StatusPicker<T extends string>({ value, options, onChange }: { v
             key={o}
             selected={o === value}
             onSelect={() => {
+              if (o === "Done" && value !== "Done") playSound(doneSound)
               onChange(o)
               close()
             }}
@@ -590,7 +578,7 @@ export function GoalsView({ draft, approved, onOpen, onNew }: { draft?: DraftPla
       <ViewHeader>
         <Title count={live.length + (draft ? 1 : 0)}>Goals</Title>
         <span className="flex-1" />
-        <Button variant="outline" onClick={onNew}>
+        <Button onClick={onNew}>
           <Plus /> New goal
         </Button>
       </ViewHeader>
@@ -763,7 +751,7 @@ export function ProjectsView({ draft, onOpen }: { draft?: DraftPlan; onOpen: Ope
       <ViewHeader>
         <Title count={PROJECTS.length}>Projects</Title>
         <span className="flex-1" />
-        <Button variant="outline">
+        <Button>
           <Plus /> New project
         </Button>
       </ViewHeader>
@@ -918,6 +906,55 @@ function TaskTable({ tasks, onOpen, groups, showProject = true }: { tasks: Task[
   )
 }
 
+/** Everyone helping on a project besides its owner: add several at once, remove any. */
+function ContributorsCard({ owner, value, onChange }: { owner: Who; value: Who[]; onChange: (w: Who[]) => void }) {
+  const options = ASSIGNABLE.filter((w) => w.kind !== "unassigned" && !sameWho(w, owner))
+  const has = (w: Who) => value.some((v) => sameWho(v, w))
+  return (
+    <div className={cn(CARD, "space-y-2.5 p-4")}>
+      <div className="flex h-6 items-center gap-1.5">
+        <p className="text-xs text-fg-muted">Contributors</p>
+        {value.length > 0 && <span className="font-mono text-[11px] text-fg-muted">{value.length}</span>}
+        <span className="ml-auto">
+          <Dropdown align="right" label="Add contributors" triggerClass="h-6 rounded-full px-1.5 text-xs text-fg-muted hover:bg-black/5 hover:text-fg dark:hover:bg-white/7" chevronClass="hidden" trigger={<Plus className="size-3.5" aria-hidden />}>
+            {() => (
+              <>
+                <p className="px-2.5 pt-1.5 pb-1 text-[11px] text-fg-muted">Select everyone helping on this</p>
+                {options.map((w) => (
+                  <MenuItem key={whoLabel(w)} selected={has(w)} onSelect={() => onChange(has(w) ? value.filter((v) => !sameWho(v, w)) : [...value, w])}>
+                    <PersonDot who={w} size="sm" />
+                    {whoLabel(w)}
+                  </MenuItem>
+                ))}
+              </>
+            )}
+          </Dropdown>
+        </span>
+      </div>
+      {value.length ? (
+        <div className="flex flex-wrap gap-1.5">
+          {value.map((w) => (
+            <span key={whoLabel(w)} className="group inline-flex h-7 items-center gap-1.5 rounded-full bg-base pr-1 pl-1 text-xs font-medium text-fg-secondary dark:bg-sunken">
+              <PersonDot who={w} size="sm" />
+              {shortName(w)}
+              <button
+                type="button"
+                aria-label={`Remove ${whoLabel(w)}`}
+                onClick={() => onChange(value.filter((v) => !sameWho(v, w)))}
+                className="inline-flex size-5 items-center justify-center rounded-full text-fg-muted opacity-60 transition-opacity group-hover:opacity-100 hover:bg-black/5 hover:text-fg focus-visible:opacity-100 dark:hover:bg-white/7"
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="flex min-h-7 items-center text-[13px] text-fg-muted">No contributors yet</p>
+      )}
+    </div>
+  )
+}
+
 const PROJECT_STATUSES = ["Not started", "In progress", "Done"] as const
 const TASK_STATUSES = ["To do", "In progress", "Done"] as const
 
@@ -925,6 +962,7 @@ export function ProjectDetailView({ id, onOpen, trail }: { id: string; onOpen: O
   const p = projectOf(id) ?? PROJECTS[0]
   const [owner, setOwner] = useState<Who>(p.owner)
   const [status, setStatus] = useState(p.status)
+  const [contributors, setContributors] = useState<Who[]>(p.contributors)
   const tasks = p.taskIds.map((t) => taskOf(t)).filter((t): t is Task => !!t)
   return (
     <>
@@ -953,13 +991,17 @@ export function ProjectDetailView({ id, onOpen, trail }: { id: string; onOpen: O
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className={cn(CARD, "space-y-2 p-4")}>
-            <p className="text-xs text-fg-muted">Contributors</p>
-            <div className="flex flex-wrap gap-1">{p.contributors.length ? p.contributors.map((c, i) => <Assignee key={i} who={c} />) : <span className="text-[13px] text-fg-muted">None yet</span>}</div>
-          </div>
-          <div className={cn(CARD, "space-y-2 p-4")}>
-            <p className="text-xs text-fg-muted">Deadline</p>
-            <p className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
+          <ContributorsCard
+            owner={owner}
+            value={contributors}
+            onChange={(ws) => {
+              p.contributors = ws
+              setContributors(ws)
+            }}
+          />
+          <div className={cn(CARD, "space-y-2.5 p-4")}>
+            <p className="flex h-6 items-center text-xs text-fg-muted">Deadline</p>
+            <p className="flex min-h-7 items-center gap-1.5 text-[13px] font-medium text-fg">
               <CalendarDays className="size-3.75 text-fg-muted" aria-hidden />
               {p.deadline}
               {p.window && <span className="font-normal text-fg-muted">· window {p.window}</span>}
@@ -996,7 +1038,7 @@ export function TasksView({ onOpen }: { onOpen: Open }) {
       <ViewHeader>
         <Title count={TASKS.length}>Tasks</Title>
         <span className="flex-1" />
-        <Button variant="outline">
+        <Button>
           <Plus /> New task
         </Button>
       </ViewHeader>
@@ -1112,7 +1154,10 @@ export function TaskDetailView({ id, onOpen, trail }: { id: string; onOpen: Open
               {items.map((c, i) => (
                 <li key={`${c.text}-${i}`} className="border-b border-line-subtle last:border-b-0">
                   <label className="grid min-h-11 cursor-pointer grid-cols-[18px_minmax(0,1fr)] items-center gap-3 px-4 text-sm hover:bg-sunken/60">
-                    <input type="checkbox" className="peer sr-only" checked={c.done} onChange={() => saveItems(items.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))} />
+                    <input type="checkbox" className="peer sr-only" checked={c.done} onChange={() => {
+                        if (!c.done) playSound(doneSound)
+                        saveItems(items.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))
+                      }} />
                     <span className={cn("inline-flex size-4.5 items-center justify-center rounded-[5px] border border-line-strong peer-focus-visible:ring-2 peer-focus-visible:ring-ring", c.done && "border-status-done bg-status-done")}>
                       {c.done && <Check className="size-3 text-white" strokeWidth={3} />}
                     </span>

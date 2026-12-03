@@ -258,6 +258,37 @@
   100% { transform: translate(0, 0) scale(1); }
 }
 
+/* Thinking label: a quiet grey shimmer, never multicoloured. */
+@keyframes foundry-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.foundry-shimmer {
+  background-image: linear-gradient(90deg, var(--text-muted) 35%, var(--text-primary) 50%, var(--text-muted) 65%);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: foundry-shimmer 1.4s linear infinite;
+}
+/* Breadcrumb items open and close sideways. */
+@keyframes foundry-crumb-in {
+  from { opacity: 0; max-width: 0; transform: translateX(-6px); }
+  to { opacity: 1; max-width: 320px; transform: none; }
+}
+@keyframes foundry-crumb-out {
+  from { opacity: 1; max-width: 320px; }
+  to { opacity: 0; max-width: 0; transform: translateX(6px); }
+}
+@keyframes foundry-fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes foundry-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0ms !important;

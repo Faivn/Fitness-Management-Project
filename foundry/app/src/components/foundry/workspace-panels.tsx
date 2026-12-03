@@ -1,6 +1,7 @@
 import { ChevronRight, Circle, CircleCheck, UserPlus, UserRound } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { doneSound, playSound, setSoundOn, soundOn } from "@/lib/sound"
 import { cn } from "@/lib/utils"
 import { GOALS, HOME, SETTINGS, TEAM } from "@/lib/workspace"
 import { GenerativeAvatar } from "./avatar"
@@ -37,7 +38,10 @@ export function TodayPanel({ onOpenGoal }: { onOpenGoal: () => void }) {
         <ul>
           {HOME.priorities.map((p, i) => (
             <li key={p.title} className="flex items-start gap-3 border-t border-line-subtle py-2.5">
-              <button type="button" className="mt-0.5" aria-label={done[i] ? `Mark "${p.title}" not done` : `Mark "${p.title}" done`} onClick={() => setDone((d) => d.map((v, j) => (j === i ? !v : v)))}>
+              <button type="button" className="mt-0.5" aria-label={done[i] ? `Mark "${p.title}" not done` : `Mark "${p.title}" done`} onClick={() => {
+                  if (!done[i]) playSound(doneSound)
+                  setDone((d) => d.map((v, j) => (j === i ? !v : v)))
+                }}>
                 {done[i] ? <CircleCheck className="size-4 text-success-solid" /> : <Circle className="size-4 text-fg-muted" />}
               </button>
               <span className="flex flex-col">
@@ -112,6 +116,7 @@ export function TeamPanel({ seed }: { seed: string }) {
 }
 
 export function SettingsPanel({ dark, onToggleTheme, onReplay }: { dark: boolean; onToggleTheme: () => void; onReplay?: () => void }) {
+  const [sound, setSound] = useState(soundOn)
   return (
     <>
       {SETTINGS.map((g) => (
@@ -133,6 +138,24 @@ export function SettingsPanel({ dark, onToggleTheme, onReplay }: { dark: boolean
           </ul>
         </section>
       ))}
+      <section>
+        <Heading title="Sound" />
+        <div className="flex items-center justify-between gap-3 border-t border-line-subtle py-2.5 text-sm">
+          <span className="text-fg">Interface sounds</span>
+          <button
+            type="button"
+            aria-pressed={sound}
+            onClick={() => {
+              setSoundOn(!sound)
+              setSound(!sound)
+              if (!sound) playSound(doneSound)
+            }}
+            className="rounded-full bg-sunken px-2.5 py-1 text-xs text-fg-secondary hover:text-fg"
+          >
+            {sound ? "On" : "Off"}
+          </button>
+        </div>
+      </section>
       {onReplay && (
         <section>
           <Heading title="Prototype" />
