@@ -358,3 +358,60 @@ export function AnimatedCrumbs({ items }: { items: Crumb[] }) {
     </nav>
   )
 }
+
+/* ---------- Text reveal ---------- */
+
+/**
+ * Words rise into place one after another, each clearing a soft blur.
+ * Pass an array to set the line breaks. Delay and stagger are in seconds.
+ */
+export function TextReveal({
+  text,
+  as: Tag = "p",
+  className,
+  delay = 0,
+  stagger = 0.07,
+  blur = 8,
+  yOffset = "40%",
+  duration = 0.7,
+}: {
+  text: string | string[]
+  as?: "h1" | "h2" | "p" | "span"
+  className?: string
+  delay?: number
+  stagger?: number
+  blur?: number
+  yOffset?: string
+  duration?: number
+}) {
+  const lines = Array.isArray(text) ? text : [text]
+  let n = 0
+  return (
+    <Tag className={className} aria-label={lines.join(" ")}>
+      {lines.map((line, li) => (
+        <span key={li} className="block" aria-hidden>
+          {line.split(" ").map((word, wi) => {
+            const i = n++
+            return (
+              <span key={wi} className="inline-block whitespace-pre">
+                <span
+                  className="foundry-reveal inline-block"
+                  style={
+                    {
+                      "--reveal-y": yOffset,
+                      "--reveal-blur": `${blur}px`,
+                      animation: `foundry-reveal ${duration}s ${EASE} ${delay + i * stagger}s both`,
+                    } as CSSProperties
+                  }
+                >
+                  {word}
+                </span>
+                {" "}
+              </span>
+            )
+          })}
+        </span>
+      ))}
+    </Tag>
+  )
+}

@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useSessionSeed } from "@/components/foundry/avatar"
 import { AgentMessage, Composer, FounderMessage } from "@/components/foundry/chat"
 import { playSound, sendSound } from "@/lib/sound"
-import { LiveReply, resetMotion, StreamingReply, ThinkingTrace, type TraceStep } from "@/components/foundry/motion"
+import { LiveReply, resetMotion, StreamingReply, TextReveal, ThinkingTrace, type TraceStep } from "@/components/foundry/motion"
 import { DraftBadge, GoalPanel, PlanPanel, UnderstandingPanel } from "@/components/foundry/plan"
 import { PixelField } from "@/components/foundry/pixel-field"
 import { QuestionCard } from "@/components/foundry/question-card"
@@ -465,13 +465,21 @@ export default function App() {
       <div className="relative flex flex-1 items-center justify-center px-8 pb-24">
         <PixelField />
         <div className="relative z-10 flex max-w-[760px] flex-col items-center text-center">
-          <h1 className="font-heading text-[40px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-fg sm:text-[56px]" style={rise(150)}>
-            Where founders turn big goals into plans that ship.
-          </h1>
-          <p className="mt-5 max-w-[520px] text-base leading-relaxed text-pretty text-fg-secondary sm:text-lg" style={rise(300)}>
-            Tell Foundry what you're building. It drafts the goal, milestones and tasks with you, and nothing is saved until you approve it.
-          </p>
-          <Button className="mt-9 h-11 px-6 text-[15px]" onClick={markOnboarded} style={rise(450)}>
+          <TextReveal
+            as="h1"
+            text={["Where founders turn big goals", "into plans that ship."]}
+            delay={0.15}
+            className="font-heading text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-fg sm:text-[56px]"
+          />
+          <TextReveal
+            text="Tell Foundry what you're building. It drafts the goal, milestones and tasks with you, and nothing is saved until you approve it."
+            delay={1}
+            stagger={0.025}
+            blur={6}
+            yOffset="20%"
+            className="mt-5 max-w-[520px] text-base leading-relaxed text-pretty text-fg-secondary sm:text-lg"
+          />
+          <Button className="mt-9 h-11 px-6 text-[15px]" onClick={markOnboarded} style={rise(1750)}>
             Get started <ArrowRight />
           </Button>
         </div>
