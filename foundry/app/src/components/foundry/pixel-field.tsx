@@ -32,7 +32,11 @@ export function PixelField({ height = 360, cell = 8 }: { height?: number; cell?:
       return stops[stops.length - 1][1]
     }
 
-    type Cell = { x: number; y: number; rgb: number[]; alpha: number; delay: number; phase: number; twinkle: boolean }
+    /*
+     * After the field settles it keeps moving: "live" cells close (shrink to nothing) and reopen
+     * on their own slow cycle, and "ghost" cells in empty slots briefly open and leave again.
+     */
+    type Cell = { x: number; y: number; rgb: number[]; alpha: number; delay: number; phase: number; period: number; live: boolean; ghost: boolean }
     let cells: Cell[] = []
     let w = 0
     let raf = 0
@@ -57,7 +61,8 @@ export function PixelField({ height = 360, cell = 8 }: { height?: number; cell?:
         const fromTop = 1 - (y + cell) / height // 0 at the bottom, 1 at the top
         const presence = (1 - fromTop) ** 1.6
         for (let x = 0; x < w; x += cell) {
-          if (rand() > presence * 0.95) continue
+          const ghost = rand() > presence * 0.95
+          if (ghost && rand() > 0.12 * presence + 0.02) continue
           const alpha = 0.42 * (1 - fromTop) ** 1.8 * (0.45 + rand() * 0.55)
           if (alpha < 0.025) continue
           cells.push({
@@ -68,10 +73,20 @@ export function PixelField({ height = 360, cell = 8 }: { height?: number; cell?:
             // Rows near the bottom appear first; a little randomness keeps it organic.
             delay: (height - y) * 2.2 + rand() * 420,
             phase: rand() * Math.PI * 2,
-            twinkle: rand() < 0.06,
+            period: 3200 + rand() * 5200,
+            live: ghost || rand() < 0.32,
+            ghost,
           })
         }
       }
+    }
+
+    /** 0 = closed, 1 = open. Live cells spend most of their cycle open; ghosts mostly closed. */
+    const openness = (c: Cell, t: number) => {
+      const wave = Math.sin((t / c.period) * Math.PI * 2 + c.phase)
+      const edge = c.ghost ? 0.55 : -0.35
+      const k = Math.min(1, Math.max(0, (wave - edge) / 0.35))
+      return k * k * (3 - 2 * k)
     }
 
     const draw = (now: number) => {
@@ -79,19 +94,21 @@ export function PixelField({ height = 360, cell = 8 }: { height?: number; cell?:
       const t = now - start
       const boost = dark() ? 1.25 : 1
       ctx.clearRect(0, 0, w, height)
-      let settling = false
       for (const c of cells) {
         const local = reduce ? 1 : Math.min(1, Math.max(0, (t - c.delay) / 520))
-        if (local < 1) settling = true
         const eased = 1 - (1 - local) ** 3
-        const shimmer = c.twinkle && !reduce ? 0.6 + 0.4 * Math.sin(t / 900 + c.phase) : 1
-        const a = c.alpha * eased * shimmer * boost
-        if (a <= 0.004) continue
+        if (reduce && c.ghost) continue
+        // Ongoing motion starts once a cell has arrived.
+        const open = reduce || !c.live ? 1 : local < 1 ? (c.ghost ? 0 : 1) : openness(c, t - c.delay)
+        const a = c.alpha * eased * boost * (0.35 + 0.65 * open)
+        const size = (cell - 1) * (c.live ? open : 1)
+        if (a <= 0.004 || size < 0.5) continue
         ctx.fillStyle = `rgba(${c.rgb[0]},${c.rgb[1]},${c.rgb[2]},${a.toFixed(3)})`
-        // Cells rise a few pixels as they appear.
-        ctx.fillRect(c.x, c.y + (1 - eased) * 6, cell - 1, cell - 1)
+        // Cells rise a few pixels as they appear, and close towards their centre.
+        const inset = (cell - 1 - size) / 2
+        ctx.fillRect(c.x + inset, c.y + inset + (1 - eased) * 6, size, size)
       }
-      if (!reduce && (settling || cells.some((c) => c.twinkle))) raf = requestAnimationFrame(draw)
+      if (!reduce) raf = requestAnimationFrame(draw)
     }
 
     build()
